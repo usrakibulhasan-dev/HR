@@ -1,0 +1,1791 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jisr HR - Saudi HR & Payroll Platform</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --jisr-primary: #1E3A8A;
+      --jisr-primary-light: #3B82F6;
+      --jisr-secondary: #0D9488;
+      --jisr-secondary-light: #14B8A6;
+      --jisr-canvas: #F8FAFC;
+      --jisr-card: #FFFFFF;
+    }
+    
+    * { box-sizing: border-box; }
+    
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: var(--jisr-canvas);
+      color: #1f2937;
+    }
+    
+    html[dir="rtl"] body {
+      font-family: 'Noto Sans Arabic', system-ui, sans-serif;
+    }
+    
+    .sidebar-collapsed .sidebar-expanded { display: none; }
+    .sidebar-collapsed .sidebar-collapsed-only { display: flex !important; }
+    .sidebar-expanded .sidebar-collapsed-only { display: none; }
+    
+    .chart-container { position: relative; height: 300px; }
+    
+    .badge { display: inline-flex; align-items: center; padding: 0.25rem 0.625rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; }
+    .badge-success { background: #dcfce7; color: #166534; }
+    .badge-warning { background: #fef3c7; color: #92400e; }
+    .badge-error { background: #fee2e2; color: #991b1b; }
+    .badge-info { background: #dbeafe; color: #1e40af; }
+    .badge-neutral { background: #f1f5f9; color: #475569; }
+    
+    .card { background: var(--jisr-card); border: 1px solid #e2e8f0; border-radius: 0.75rem; box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05); }
+    .card-hover:hover { box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1); }
+    
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.5rem 1rem; border-radius: 0.375rem; font-size: 0.875rem; font-weight: 500; transition: all 0.2s; border: none; cursor: pointer; }
+    .btn-primary { background: var(--jisr-primary); color: white; }
+    .btn-primary:hover { background: #1e40af; }
+    .btn-secondary { background: var(--jisr-secondary); color: white; }
+    .btn-secondary:hover { background: #0f766e; }
+    .btn-outline { background: transparent; border: 1px solid #e2e8f0; color: #475569; }
+    .btn-outline:hover { background: #f1f5f9; }
+    .btn-ghost { background: transparent; color: #475569; }
+    .btn-ghost:hover { background: #f1f5f9; }
+    .btn-sm { padding: 0.375rem 0.75rem; font-size: 0.8125rem; }
+    .btn-icon { padding: 0.5rem; }
+    
+    .input { width: 100%; padding: 0.5rem 0.75rem; border: 1px solid #e2e8f0; border-radius: 0.375rem; font-size: 0.875rem; background: white; }
+    .input:focus { outline: none; border-color: var(--jisr-primary); box-shadow: 0 0 0 2px rgba(30, 58, 138, 0.1); }
+    
+    .select { appearance: none; background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e"); background-position: right 0.5rem center; background-repeat: no-repeat; background-size: 1.5em 1.5em; padding-right: 2.5rem; }
+    
+    .table-container { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+    th, td { padding: 0.75rem 1rem; text-align: left; border-bottom: 1px solid #e2e8f0; }
+    th { background: #f8fafc; font-weight: 600; color: #475569; }
+    tr:hover td { background: #f8fafc; }
+    html[dir="rtl"] th, html[dir="rtl"] td { text-align: right; }
+    
+    .avatar { width: 2.5rem; height: 2.5rem; border-radius: 50%; background: var(--jisr-primary); color: white; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 0.875rem; }
+    
+    .scrollbar-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+    .scrollbar-thin::-webkit-scrollbar-track { background: transparent; }
+    .scrollbar-thin::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 3px; }
+    
+    @media print {
+      .no-print { display: none !important; }
+      .sidebar, .header, .actions-bar { display: none !important; }
+      main { padding: 0 !important; }
+      .card { box-shadow: none; border: 1px solid #e2e8f0; }
+    }
+    
+    .fade-in { animation: fadeIn 0.3s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    
+    .slide-in { animation: slideIn 0.3s ease-out; }
+    @keyframes slideIn { from { transform: translateX(-20px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+    
+    html[dir="rtl"] .slide-in { animation: slideInRtl 0.3s ease-out; }
+    @keyframes slideInRtl { from { transform: translateX(20px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+  </style>
+</head>
+<body class="min-h-screen flex">
+  <!-- Sidebar -->
+  <aside id="sidebar" class="sidebar fixed left-0 top-0 z-40 h-screen w-64 border-r border-slate-200 bg-white transition-all duration-300 flex flex-col" style="left: 0; right: auto;">
+    <!-- Logo -->
+    <div class="flex h-16 items-center justify-between px-4 border-b border-slate-200">
+      <a href="#" class="flex items-center gap-2 sidebar-expanded" aria-label="Jisr HR">
+        <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--jisr-primary)] text-white">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+        </div>
+        <span class="text-xl font-bold text-[var(--jisr-primary)]">Jisr HR</span>
+      </a>
+      <button id="sidebarToggle" class="sidebar-collapsed-only flex h-8 w-8 items-center justify-center rounded-lg hover:bg-slate-100 transition-colors" aria-label="Expand sidebar">
+        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 19l-7-7 7-7m8 14l-7-7 7-7"/></svg>
+      </button>
+      <button class="sidebar-expanded flex h-8 w-8 items-center justify-center rounded-lg hover:bg-slate-100 transition-colors" id="sidebarCollapseBtn" aria-label="Collapse sidebar">
+        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+      </button>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="flex-1 overflow-y-auto p-4 space-y-1" role="navigation" aria-label="Main navigation">
+      <a href="#" class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 bg-[var(--jisr-primary)]/10 text-[var(--jisr-primary)]" data-page="dashboard">
+        <svg class="h-5 w-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+        <span class="sidebar-expanded">Dashboard</span>
+      </a>
+      <a href="#" class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 transition-colors" data-page="employees">
+        <svg class="h-5 w-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+        <span class="sidebar-expanded">Employees</span>
+      </a>
+      <a href="#" class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 transition-colors" data-page="attendance">
+        <svg class="h-5 w-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <span class="sidebar-expanded">Attendance & Shifts</span>
+      </a>
+      <a href="#" class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 transition-colors" data-page="leaves">
+        <svg class="h-5 w-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+        <span class="sidebar-expanded">Leaves & Requests</span>
+      </a>
+      <a href="#" class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 transition-colors" data-page="payroll">
+        <svg class="h-5 w-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <span class="sidebar-expanded">Payroll & WPS</span>
+      </a>
+      <a href="#" class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 transition-colors" data-page="compliance">
+        <svg class="h-5 w-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+        <span class="sidebar-expanded">Saudi Compliance & EOSB</span>
+      </a>
+      <a href="#" class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 transition-colors" data-page="settings">
+        <svg class="h-5 w-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        <span class="sidebar-expanded">Company Settings</span>
+      </a>
+    </nav>
+
+    <!-- Footer -->
+    <div class="p-4 border-t border-slate-200 sidebar-expanded">
+      <div class="text-xs text-center text-slate-500">Jisr HR v1.0.0</div>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="flex-1 flex flex-col overflow-hidden ml-64" id="mainContent">
+    <!-- Header -->
+    <header class="sticky top-0 z-30 flex h-16 items-center gap-4 border-b border-slate-200 bg-white/80 backdrop-blur-sm px-4 md:px-6">
+      <button class="md:hidden flex h-10 w-10 items-center justify-center rounded-lg hover:bg-slate-100 transition-colors" id="mobileMenuBtn" aria-label="Toggle menu">
+        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+
+      <!-- Global Search -->
+      <div class="relative flex-1 max-w-xl hidden sm:block">
+        <svg class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        <input type="search" placeholder="Search employees, departments..." class="input pl-10 h-10 bg-slate-50 border-slate-200 focus:border-[var(--jisr-primary)] focus:ring-[var(--jisr-primary)]" aria-label="Search">
+      </div>
+
+      <!-- Branch Switcher -->
+      <div class="hidden md:flex items-center gap-2">
+        <svg class="h-4 w-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+        <select class="select input w-48 h-10 bg-slate-50 border-slate-200" id="branchSelect">
+          <option value="branch-riyadh-hq">Riyadh Headquarters</option>
+          <option value="branch-jeddah-plant">Jeddah Manufacturing Plant</option>
+          <option value="branch-dammam-branch">Dammam Sales Branch</option>
+        </select>
+      </div>
+
+      <!-- Role Switcher -->
+      <div class="hidden lg:flex items-center gap-2">
+        <svg class="h-4 w-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+        <select class="select input w-44 h-10 bg-slate-50 border-slate-200" id="roleSelect">
+          <option value="hr_admin">HR Admin</option>
+          <option value="manager">Manager</option>
+          <option value="employee">Employee Self-Service</option>
+        </select>
+      </div>
+
+      <!-- Actions -->
+      <div class="flex items-center gap-2 ml-auto">
+        <!-- Language Toggle -->
+        <div class="hidden sm:flex items-center gap-1 rounded-lg bg-slate-100 p-1" role="group" aria-label="Language">
+          <button class="lang-btn px-3 py-1.5 rounded-md text-sm font-medium transition-colors bg-white text-[var(--jisr-primary)] shadow-sm" data-lang="en" aria-pressed="true">EN</button>
+          <button class="lang-btn px-3 py-1.5 rounded-md text-sm font-medium transition-colors text-slate-600 hover:text-slate-900" data-lang="ar" aria-pressed="false">عربي</button>
+        </div>
+
+        <!-- Notifications -->
+        <div class="relative">
+          <button class="relative flex h-10 w-10 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 transition-colors" id="notifBtn" aria-label="Notifications">
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+            <span class="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-white text-xs font-medium">2</span>
+          </button>
+          <div class="hidden absolute right-0 mt-2 w-80 bg-white border border-slate-200 rounded-xl shadow-lg z-50" id="notifDropdown">
+            <div class="p-4 border-b border-slate-200 flex items-center justify-between">
+              <h3 class="font-semibold">Notifications</h3>
+              <button class="text-sm text-[var(--jisr-primary)] hover:underline">Mark all read</button>
+            </div>
+            <div class="max-h-96 overflow-y-auto">
+              <div class="p-4 hover:bg-slate-50 border-b border-slate-100">
+                <div class="flex items-start gap-3">
+                  <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-red-100 text-red-600"><svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg></div>
+                  <div class="flex-1 min-w-0">
+                    <p class="font-medium text-sm">Iqama Expiring Soon</p>
+                    <p class="text-sm text-slate-500 truncate">Abdul Rahman (EMP-012) - Iqama expires 2024-12-20</p>
+                    <p class="text-xs text-slate-400 mt-1">5 min ago</p>
+                  </div>
+                </div>
+              </div>
+              <div class="p-4 hover:bg-slate-50 border-b border-slate-100">
+                <div class="flex items-start gap-3">
+                  <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-100 text-amber-600"><svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg></div>
+                  <div class="flex-1 min-w-0">
+                    <p class="font-medium text-sm">Passport Expiring</p>
+                    <p class="text-sm text-slate-500 truncate">Khalid Al-Mutairi (EMP-005) - Passport expires 2026-09-30</p>
+                    <p class="text-xs text-slate-400 mt-1">2 hours ago</p>
+                  </div>
+                </div>
+              </div>
+              <div class="p-4 hover:bg-slate-50 bg-blue-50/50">
+                <div class="flex items-start gap-3">
+                  <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-100 text-blue-600"><svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></div>
+                  <div class="flex-1 min-w-0">
+                    <p class="font-medium text-sm">Probation Ending</p>
+                    <p class="text-sm text-slate-500 truncate">Aisha Al-Harbi (EMP-011) - Probation ends 2025-01-01</p>
+                    <p class="text-xs text-slate-400 mt-1">1 day ago</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- User Menu -->
+        <div class="relative">
+          <button class="flex h-10 w-10 items-center justify-center rounded-lg hover:bg-slate-100 transition-colors" id="userBtn" aria-label="User menu">
+            <svg class="h-5 w-5 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h18a7 7 0 00-7-7z"/></svg>
+          </button>
+          <div class="hidden absolute right-0 mt-2 w-56 bg-white border border-slate-200 rounded-xl shadow-lg z-50" id="userDropdown">
+            <div class="px-4 py-3 border-b border-slate-200">
+              <p class="font-semibold">Abdullah Al-Saud</p>
+              <p class="text-sm text-slate-500">EMP-001 • CEO</p>
+            </div>
+            <a href="#" class="block px-4 py-2 hover:bg-slate-50 flex items-center gap-2"><svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h18a7 7 0 00-7-7z"/></svg> Profile</a>
+            <a href="#" class="block px-4 py-2 hover:bg-slate-50 flex items-center gap-2"><svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg> Settings</a>
+            <hr class="my-1 border-slate-200">
+            <button class="block w-full text-left px-4 py-2 text-red-600 hover:bg-slate-50 flex items-center gap-2"><svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a2 2 0 012-2h2a2 2 0 002-2h6a2 2 0 002-2h2a2 2 0 012 2v12a3 3 0 01-3 3h-2a3 3 0 01-3-3z"/></svg> Logout</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8" id="pageContent">
+      <!-- Dashboard Page (Default) -->
+      <div id="dashboardPage" class="page-content fade-in">
+        <!-- Page Header -->
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+          <div>
+            <h1 class="text-2xl font-bold text-foreground" id="pageTitle">Executive HR Dashboard</h1>
+            <p class="text-muted-foreground" id="pageSubtitle">Real-time overview of your workforce</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button class="btn btn-outline btn-sm"><svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg> Add Employee</button>
+            <button class="btn btn-outline btn-sm"><svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg> Run Payroll</button>
+            <button class="btn btn-primary btn-sm"><svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg> Approve Pending Leaves</button>
+          </div>
+        </div>
+
+        <!-- KPI Cards -->
+        <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-4 mb-6">
+          <div class="card card-hover p-6">
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="text-sm font-medium text-muted-foreground">Total Active Employees</p>
+                <p class="text-3xl font-bold mt-1">12</p>
+                <p class="text-xs text-muted-foreground mt-1">+2 this month</p>
+              </div>
+              <div class="flex h-12 w-12 items-center justify-center rounded-lg bg-blue-100 text-blue-600">
+                <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+              </div>
+            </div>
+          </div>
+          <div class="card card-hover p-6">
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="text-sm font-medium text-muted-foreground">Saudization Rate</p>
+                <div class="flex items-baseline gap-2 mt-1">
+                  <p class="text-3xl font-bold">58.3%</p>
+                  <span class="badge badge-neutral">High Green</span>
+                </div>
+                <p class="text-xs text-muted-foreground mt-1">Target: 60% for Platinum</p>
+              </div>
+              <div class="flex h-12 w-12 items-center justify-center rounded-lg bg-green-100 text-green-600">
+                <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+              </div>
+            </div>
+          </div>
+          <div class="card card-hover p-6">
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="text-sm font-medium text-muted-foreground">Monthly Payroll Cost</p>
+                <p class="text-3xl font-bold mt-1">SAR 298,000</p>
+                <p class="text-xs text-muted-foreground mt-1">Incl. GOSI: SAR 65,560</p>
+              </div>
+              <div class="flex h-12 w-12 items-center justify-center rounded-lg bg-amber-100 text-amber-600">
+                <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              </div>
+            </div>
+          </div>
+          <div class="card card-hover p-6">
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="text-sm font-medium text-muted-foreground">Today's Attendance Rate</p>
+                <p class="text-3xl font-bold mt-1">94.2%</p>
+                <p class="text-xs text-muted-foreground mt-1">11 present / 12 employees</p>
+              </div>
+              <div class="flex h-12 w-12 items-center justify-center rounded-lg bg-purple-100 text-purple-600">
+                <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Main Content Grid -->
+        <div class="grid gap-6 lg:grid-cols-7">
+          <!-- Left Column - Charts -->
+          <div class="lg:col-span-4 space-y-6">
+            <!-- Payroll Chart -->
+            <div class="card card-hover p-6">
+              <h3 class="text-lg font-semibold mb-4">Monthly Payroll & GOSI Breakdown</h3>
+              <div class="chart-container">
+                <canvas id="payrollChart"></canvas>
+              </div>
+            </div>
+
+            <!-- Headcount Chart -->
+            <div class="card card-hover p-6">
+              <h3 class="text-lg font-semibold mb-4">Department Headcount & Nationality Split</h3>
+              <div class="chart-container">
+                <canvas id="headcountChart"></canvas>
+              </div>
+              <div class="flex flex-wrap gap-2 mt-4 justify-center" id="chartLegend"></div>
+            </div>
+          </div>
+
+          <!-- Right Column - Expiry Tracker & Quick Actions -->
+          <div class="lg:col-span-3 space-y-6">
+            <!-- Document Expiry Tracker -->
+            <div class="card card-hover p-6">
+              <h3 class="text-lg font-semibold mb-4 flex items-center gap-2">
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                Document Expiry Tracker
+              </h3>
+              <div class="space-y-3" id="expiryList">
+                <!-- Populated by JS -->
+              </div>
+              <button class="btn btn-outline w-full mt-4 btn-sm">View All Expiries</button>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="card card-hover p-6">
+              <h3 class="text-lg font-semibold mb-4">Quick Actions</h3>
+              <div class="grid gap-3 sm:grid-cols-2">
+                <button class="btn btn-outline h-24 flex flex-col gap-2" onclick="showToast('Running payroll for November 2024...')">
+                  <svg class="h-6 w-6 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                  <span>Run Payroll</span>
+                  <span class="text-xs text-muted-foreground">Process Nov 2024 payroll</span>
+                </button>
+                <button class="btn btn-outline h-24 flex flex-col gap-2" onclick="showToast('Opening add employee form...')">
+                  <svg class="h-6 w-6 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                  <span>Add Employee</span>
+                  <span class="text-xs text-muted-foreground">Add new team member</span>
+                </button>
+                <button class="btn btn-outline h-24 flex flex-col gap-2" onclick="showToast('3 pending leave requests')">
+                  <svg class="h-6 w-6 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                  <span>Approve Leaves</span>
+                  <span class="text-xs text-muted-foreground">3 pending requests</span>
+                </button>
+                <button class="btn btn-outline h-24 flex flex-col gap-2" onclick="showToast('Opening compliance center...')">
+                  <svg class="h-6 w-6 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                  <span>Compliance Check</span>
+                  <span class="text-xs text-muted-foreground">Review expiring documents</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Employees Page -->
+      <div id="employeesPage" class="page-content hidden fade-in">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+          <div>
+            <h1 class="text-2xl font-bold text-foreground">Employee Directory</h1>
+            <p class="text-muted-foreground">Manage your workforce</p>
+          </div>
+          <button class="btn btn-primary" id="addEmpBtn"><svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg> Add Employee</button>
+        </div>
+
+        <!-- Filters -->
+        <div class="card p-4 mb-6">
+          <div class="flex flex-col sm:flex-row gap-4">
+            <div class="relative flex-1 max-w-md">
+              <svg class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+              <input type="search" placeholder="Search employees..." class="input pl-10" id="empSearch">
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select class="select input w-48" id="deptFilter"><option value="">All Departments</option><option value="Executive Management">Executive Management</option><option value="Human Resources">Human Resources</option><option value="Finance & Accounting">Finance & Accounting</option><option value="Information Technology">Information Technology</option><option value="Sales & Marketing">Sales & Marketing</option><option value="Production">Production</option><option value="Quality Assurance">Quality Assurance</option><option value="Maintenance & Engineering">Maintenance & Engineering</option><option value="Eastern Region Sales">Eastern Region Sales</option></select>
+              <select class="select input w-48" id="branchFilter"><option value="">All Locations</option><option value="Riyadh Headquarters">Riyadh Headquarters</option><option value="Jeddah Manufacturing Plant">Jeddah Manufacturing Plant</option><option value="Dammam Sales Branch">Dammam Sales Branch</option></select>
+              <select class="select input w-40" id="natFilter"><option value="">All</option><option value="SAUDI">Saudi</option><option value="EXPAT">Expat</option></select>
+              <select class="select input w-36" id="statusFilter"><option value="">All</option><option value="ACTIVE">Active</option><option value="PROBATION">Probation</option></select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Employee Table -->
+        <div class="card overflow-hidden">
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th class="w-20">Avatar</th>
+                  <th>Name</th>
+                  <th>Employee ID</th>
+                  <th class="hidden md:table-cell">Position</th>
+                  <th class="hidden lg:table-cell">Department</th>
+                  <th class="hidden md:table-cell">Branch</th>
+                  <th class="hidden lg:table-cell">Nationality</th>
+                  <th class="hidden lg:table-cell">ID / Iqama</th>
+                  <th class="hidden lg:table-cell">GOSI</th>
+                  <th class="text-right">Monthly Package</th>
+                  <th class="w-24">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="empTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Pagination -->
+        <div class="flex items-center justify-between mt-4">
+          <p class="text-sm text-muted-foreground" id="paginationInfo">Showing 12 of 12 employees</p>
+          <div class="flex items-center gap-2">
+            <button class="btn btn-outline btn-sm" disabled><svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg></button>
+            <button class="btn btn-outline btn-sm" disabled><svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Attendance Page -->
+      <div id="attendancePage" class="page-content hidden fade-in">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+          <div>
+            <h1 class="text-2xl font-bold text-foreground">Attendance & Shifts</h1>
+            <p class="text-muted-foreground">Track time and manage shifts</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button class="btn btn-outline btn-sm"><svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg> Add Shift</button>
+            <button class="btn btn-outline btn-sm" id="ramadanToggle"><svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg> Ramadan Hours</button>
+          </div>
+        </div>
+
+        <!-- Clock In Widget -->
+        <div class="card card-hover p-6 mb-6">
+          <h3 class="text-lg font-semibold mb-4 flex items-center gap-2">
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            Live Clock-In
+          </h3>
+          <div class="grid gap-6 md:grid-cols-4 mb-6">
+            <div class="text-center p-4 rounded-xl bg-slate-50">
+              <div class="text-4xl font-bold text-[var(--jisr-primary)]" id="currentTime">08:30:00</div>
+              <div class="text-sm text-muted-foreground">Current Time</div>
+            </div>
+            <div class="text-center p-4 rounded-xl bg-slate-50">
+              <div class="text-3xl font-bold text-green-600" id="workedHours">0h 0m</div>
+              <div class="text-sm text-muted-foreground">Worked Today</div>
+            </div>
+            <div class="text-center p-4 rounded-xl bg-slate-50">
+              <div class="text-3xl font-bold">
+                <span class="badge badge-success" id="clockStatus">Not Clocked In</span>
+              </div>
+              <div class="text-sm text-muted-foreground">Shift Status</div>
+            </div>
+            <div class="text-center p-4 rounded-xl bg-slate-50">
+              <div class="flex items-center justify-center gap-2 text-sm text-muted-foreground">
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                <span>Riyadh HQ - Building A</span>
+              </div>
+              <div class="text-sm text-muted-foreground">GPS Location</div>
+            </div>
+          </div>
+          <div class="flex items-center justify-center gap-4">
+            <button class="btn btn-success w-32" id="clockInBtn"><svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg> Clock In</button>
+            <button class="btn btn-outline w-32" disabled id="breakStartBtn"><svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg> Break Start</button>
+            <button class="btn btn-outline w-32" disabled id="breakEndBtn"><svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg> Break End</button>
+            <button class="btn btn-destructive w-32" disabled id="clockOutBtn"><svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7"/></svg> Clock Out</button>
+          </div>
+        </div>
+
+        <!-- Daily Logs & Shift Management -->
+        <div class="grid gap-6 lg:grid-cols-3">
+          <div class="lg:col-span-2 card card-hover">
+            <div class="p-6 border-b border-slate-200 flex flex-row items-center justify-between">
+              <h3 class="text-lg font-semibold">Daily Attendance Logs</h3>
+              <div class="flex items-center gap-2">
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                <input type="date" class="input w-auto" id="attendanceDate" value="2024-11-28">
+              </div>
+            </div>
+            <div class="p-6 table-container" id="attendanceTableContainer">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <div class="card card-hover">
+            <div class="p-6 border-b border-slate-200">
+              <h3 class="text-lg font-semibold">Shift Management</h3>
+            </div>
+            <div class="p-6 space-y-3" id="shiftList">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Summary Stats -->
+        <div class="grid gap-4 md:grid-cols-4 mt-6">
+          <div class="card card-hover p-6"><div class="flex items-center justify-between"><div><p class="text-sm text-muted-foreground">Present</p><p class="text-3xl font-bold text-green-600" id="statPresent">0</p></div><svg class="h-8 w-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg></div></div>
+          <div class="card card-hover p-6"><div class="flex items-center justify-between"><div><p class="text-sm text-muted-foreground">Late</p><p class="text-3xl font-bold text-amber-600" id="statLate">0</p></div><svg class="h-8 w-8 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></div></div>
+          <div class="card card-hover p-6"><div class="flex items-center justify-between"><div><p class="text-sm text-muted-foreground">Absent</p><p class="text-3xl font-bold text-red-600" id="statAbsent">0</p></div><svg class="h-8 w-8 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></div></div>
+          <div class="card card-hover p-6"><div class="flex items-center justify-between"><div><p class="text-sm text-muted-foreground">On Leave</p><p class="text-3xl font-bold text-blue-600" id="statLeave">0</p></div><svg class="h-8 w-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg></div></div>
+        </div>
+      </div>
+
+      <!-- Leaves Page -->
+      <div id="leavesPage" class="page-content hidden fade-in">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+          <div>
+            <h1 class="text-2xl font-bold text-foreground">Leave Management</h1>
+            <p class="text-muted-foreground">Manage leave requests and balances</p>
+          </div>
+          <button class="btn btn-primary" id="requestLeaveBtn"><svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg> Request Leave</button>
+        </div>
+
+        <!-- Leave Balances -->
+        <div class="card card-hover p-6 mb-6">
+          <h3 class="text-lg font-semibold mb-4 flex items-center gap-2">
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+            Your Leave Balances (2024)
+          </h3>
+          <div class="grid gap-4 md:grid-cols-3 lg:grid-cols-5" id="leaveBalances">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Leave Policies -->
+        <div class="card card-hover p-6 mb-6">
+          <h3 class="text-lg font-semibold mb-4 flex items-center gap-2">
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            Saudi Labor Law Leave Policies
+          </h3>
+          <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-4 text-sm" id="leavePolicies">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Leave Requests Table -->
+        <div class="card card-hover overflow-hidden">
+          <div class="p-6 border-b border-slate-200"><h3 class="text-lg font-semibold">Leave Requests</h3></div>
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Employee</th>
+                  <th>Leave Type</th>
+                  <th>Start Date</th>
+                  <th>End Date</th>
+                  <th>Days</th>
+                  <th>Reason</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="leaveRequestsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Payroll Page -->
+      <div id="payrollPage" class="page-content hidden fade-in">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+          <div>
+            <h1 class="text-2xl font-bold text-foreground">Payroll & WPS</h1>
+            <p class="text-muted-foreground">Process payroll and generate WPS files</p>
+          </div>
+        </div>
+
+        <!-- Period Selector -->
+        <div class="card card-hover p-4 mb-6">
+          <div class="flex flex-wrap items-center gap-4">
+            <select class="select input w-36" id="payrollMonth"><option value="11" selected>11</option><option value="10">10</option><option value="9">9</option><option value="8">8</option><option value="12">12</option></select>
+            <select class="select input w-32" id="payrollYear"><option value="2024" selected>2024</option><option value="2023">2023</option><option value="2025">2025</option></select>
+            <select class="select input w-56" id="payrollBranch"><option value="branch-riyadh-hq">Riyadh Headquarters</option><option value="branch-jeddah-plant">Jeddah Manufacturing Plant</option><option value="branch-dammam-branch">Dammam Sales Branch</option></select>
+            <span class="badge badge-info ml-auto">Calculated</span>
+          </div>
+        </div>
+
+        <!-- Summary Cards -->
+        <div class="grid gap-4 md:grid-cols-4 mb-6" id="payrollSummary">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Payroll Table -->
+        <div class="card card-hover overflow-hidden">
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Employee</th>
+                  <th>Basic</th>
+                  <th>Housing</th>
+                  <th>Transport</th>
+                  <th>Other</th>
+                  <th>OT Pay</th>
+                  <th>Bonus</th>
+                  <th>Total Earnings</th>
+                  <th>Emp GOSI</th>
+                  <th>Total Ded.</th>
+                  <th>Empr GOSI</th>
+                  <th class="text-right">Net Salary</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="payrollTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Export Actions -->
+        <div class="grid gap-4 md:grid-cols-3 mt-6" id="payrollExports">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Compliance Page -->
+      <div id="compliancePage" class="page-content hidden fade-in">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+          <div>
+            <h1 class="text-2xl font-bold text-foreground">Saudi Compliance Center & EOSB</h1>
+            <p class="text-muted-foreground">Government sync and end-of-service calculator</p>
+          </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="flex gap-2 border-b border-slate-200 mb-6" id="complianceTabs">
+          <button class="compliance-tab px-4 py-2 text-sm font-medium border-b-2 border-[var(--jisr-primary)] text-[var(--jisr-primary)]" data-tab="sync">Government Platform Sync</button>
+          <button class="compliance-tab px-4 py-2 text-sm font-medium border-b-2 border-transparent text-muted-foreground hover:text-foreground" data-tab="eosb">EOSB Calculator</button>
+        </div>
+
+        <!-- Sync Tab -->
+        <div id="syncTab" class="space-y-6">
+          <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-4" id="syncCards"></div>
+          
+          <!-- Audit Log -->
+          <div class="card card-hover">
+            <div class="p-6 border-b border-slate-200"><h3 class="text-lg font-semibold flex items-center gap-2"><svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg> Recent Sync History</h3></div>
+            <div class="p-6 space-y-3" id="auditLog"></div>
+          </div>
+        </div>
+
+        <!-- EOSB Tab -->
+        <div id="eosbTab" class="hidden space-y-6">
+          <div class="grid gap-6 lg:grid-cols-3">
+            <div class="lg:col-span-2 space-y-6">
+              <div class="card card-hover p-6">
+                <h3 class="text-lg font-semibold mb-6 flex items-center gap-2"><svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M9 8h.01M12 8h.01M15 8h.01"/></svg> End-of-Service Benefits Calculator</h3>
+                <div class="space-y-4" id="eosbForm">
+                  <!-- Populated by JS -->
+                </div>
+                <button class="btn btn-primary w-full max-w-md" id="calcEOSBBtn"><svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M9 8h.01M12 8h.01M15 8h.01"/></svg> Calculate EOSB</button>
+              </div>
+
+              <div class="card card-hover p-6 hidden" id="eosbResults">
+                <h3 class="text-lg font-semibold mb-4">Calculation Results</h3>
+                <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-4 mb-4" id="eosbSummary"></div>
+                <div class="p-4 rounded-lg border border-slate-200" id="eosbBreakdown"></div>
+                <div class="p-6 rounded-xl bg-[var(--jisr-primary)] text-white text-center mt-4" id="eosbTotal"></div>
+              </div>
+            </div>
+
+            <div class="space-y-6">
+              <div class="card card-hover p-6">
+                <h3 class="text-lg font-semibold mb-4 flex items-center gap-2"><svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg> Employee Details</h3>
+                <div class="space-y-3" id="eosbEmpDetails"></div>
+              </div>
+
+              <div class="card card-hover p-6">
+                <h3 class="text-lg font-semibold mb-4 flex items-center gap-2"><svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg> Saudi Labor Law Reference</h3>
+                <div class="space-y-3 text-sm" id="lawReference"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Settings Page -->
+      <div id="settingsPage" class="page-content hidden fade-in">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+          <div>
+            <h1 class="text-2xl font-bold text-foreground">Company Settings</h1>
+            <p class="text-muted-foreground">Configure your organization</p>
+          </div>
+        </div>
+
+        <!-- Settings Tabs -->
+        <div class="grid grid-cols-7 gap-2 border-b border-slate-200 mb-6" id="settingsTabs">
+          <button class="settings-tab px-4 py-2 text-sm font-medium border-b-2 border-[var(--jisr-primary)] text-[var(--jisr-primary)]" data-tab="company">Company Info</button>
+          <button class="settings-tab px-4 py-2 text-sm font-medium border-b-2 border-transparent text-muted-foreground hover:text-foreground" data-tab="branches">Branches</button>
+          <button class="settings-tab px-4 py-2 text-sm font-medium border-b-2 border-transparent text-muted-foreground hover:text-foreground" data-tab="departments">Departments</button>
+          <button class="settings-tab px-4 py-2 text-sm font-medium border-b-2 border-transparent text-muted-foreground hover:text-foreground" data-tab="leavePolicies">Leave Policies</button>
+          <button class="settings-tab px-4 py-2 text-sm font-medium border-b-2 border-transparent text-muted-foreground hover:text-foreground" data-tab="shifts">Shifts</button>
+          <button class="settings-tab px-4 py-2 text-sm font-medium border-b-2 border-transparent text-muted-foreground hover:text-foreground" data-tab="users">Users & Roles</button>
+          <button class="settings-tab px-4 py-2 text-sm font-medium border-b-2 border-transparent text-muted-foreground hover:text-foreground" data-tab="integrations">Integrations</button>
+        </div>
+
+        <!-- Company Tab -->
+        <div id="companyTab" class="space-y-6">
+          <div class="card card-hover p-6">
+            <h3 class="text-lg font-semibold mb-6 flex items-center gap-2"><svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg> Company Information</h3>
+            <div class="space-y-6" id="companyForm"></div>
+          </div>
+        </div>
+
+        <!-- Branches Tab -->
+        <div id="branchesTab" class="hidden space-y-6">
+          <div class="flex items-center justify-between mb-4"><h2 class="text-xl font-semibold">Branches</h2><button class="btn btn-primary btn-sm" id="addBranchBtn"><svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg> Add Branch</button></div>
+          <div class="card card-hover overflow-hidden"><div class="table-container"><table><thead><tr><th>Name (EN)</th><th>Name (AR)</th><th>Code</th><th>City</th><th>Type</th><th>Actions</th></tr></thead><tbody id="branchesTableBody"></tbody></table></div></div>
+        </div>
+
+        <!-- Departments Tab -->
+        <div id="departmentsTab" class="hidden space-y-6">
+          <div class="flex items-center justify-between mb-4"><h2 class="text-xl font-semibold">Departments</h2><button class="btn btn-primary btn-sm" id="addDeptBtn"><svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg> Add Department</button></div>
+          <div class="card card-hover overflow-hidden"><div class="table-container"><table><thead><tr><th>Name (EN)</th><th>Name (AR)</th><th>Code</th><th>Branch</th><th>Actions</th></tr></thead><tbody id="departmentsTableBody"></tbody></table></div></div>
+        </div>
+
+        <!-- Placeholder tabs -->
+        <div id="leavePoliciesTab" class="hidden card card-hover p-6"><p class="text-muted-foreground">Coming soon: Leave Policies management</p></div>
+        <div id="shiftsTab" class="hidden card card-hover p-6"><p class="text-muted-foreground">Coming soon: Shifts management</p></div>
+        <div id="usersTab" class="hidden card card-hover p-6"><p class="text-muted-foreground">Coming soon: Users & Roles management</p></div>
+        <div id="integrationsTab" class="hidden card card-hover p-6"><p class="text-muted-foreground">Coming soon: Integrations management</p></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Add Employee Modal -->
+  <div class="fixed inset-0 z-50 hidden items-center justify-center p-4" id="addEmpModal">
+    <div class="fixed inset-0 bg-black/50" id="addEmpModalBackdrop"></div>
+    <div class="relative z-10 w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-xl bg-white shadow-xl">
+      <div class="sticky top-0 flex items-center justify-between border-b border-slate-200 p-4 bg-white">
+        <h2 class="text-lg font-semibold" id="modalTitle">Add Employee - Step 1 of 3</h2>
+        <button class="flex h-8 w-8 items-center justify-center rounded-lg hover:bg-slate-100 transition-colors" id="closeModalBtn"><svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button>
+      </div>
+      <div class="p-6" id="modalContent">
+        <!-- Step 1: Personal -->
+        <div id="step1" class="step-content space-y-6">
+          <h3 class="text-lg font-medium">Personal Information</h3>
+          <div class="grid gap-4 md:grid-cols-2">
+            <div><label class="block text-sm font-medium mb-1.5">First Name (EN)</label><input type="text" class="input" placeholder="Abdullah"></div>
+            <div><label class="block text-sm font-medium mb-1.5">Last Name (EN)</label><input type="text" class="input" placeholder="Al-Saud"></div>
+            <div><label class="block text-sm font-medium mb-1.5">First Name (AR)</label><input type="text" class="input" placeholder="عبدالله"></div>
+            <div><label class="block text-sm font-medium mb-1.5">Last Name (AR)</label><input type="text" class="input" placeholder="آل سعود"></div>
+          </div>
+          <div class="grid gap-4 md:grid-cols-4">
+            <div><label class="block text-sm font-medium mb-1.5">Gender</label><select class="select input"><option value="">Select</option><option value="MALE">Male</option><option value="FEMALE">Female</option></select></div>
+            <div><label class="block text-sm font-medium mb-1.5">Marital Status</label><select class="select input"><option value="">Select</option><option value="SINGLE">Single</option><option value="MARRIED">Married</option><option value="DIVORCED">Divorced</option><option value="WIDOWED">Widowed</option></select></div>
+            <div><label class="block text-sm font-medium mb-1.5">Religion</label><input type="text" class="input" placeholder="Muslim"></div>
+            <div><label class="block text-sm font-medium mb-1.5">Date of Birth</label><input type="date" class="input"></div>
+          </div>
+          <div class="grid gap-4 md:grid-cols-2">
+            <div><label class="block text-sm font-medium mb-1.5">Mobile Number</label><input type="tel" class="input" placeholder="+966501234567"></div>
+            <div><label class="block text-sm font-medium mb-1.5">Personal Email</label><input type="email" class="input" placeholder="abdullah@company.com"></div>
+          </div>
+          <div class="grid gap-4 md:grid-cols-3">
+            <div><label class="block text-sm font-medium mb-1.5">Emergency Contact Name</label><input type="text" class="input" placeholder="Fahad Al-Saud"></div>
+            <div><label class="block text-sm font-medium mb-1.5">Emergency Contact Phone</label><input type="tel" class="input" placeholder="+966501234568"></div>
+            <div><label class="block text-sm font-medium mb-1.5">Relation</label><input type="text" class="input" placeholder="Brother"></div>
+          </div>
+          <div class="flex justify-end gap-2 pt-4 border-t">
+            <button class="btn btn-outline" id="modalCancel">Cancel</button>
+            <button class="btn btn-primary" id="step1Next">Next</button>
+          </div>
+        </div>
+
+        <!-- Step 2: Legal -->
+        <div id="step2" class="step-content hidden space-y-6">
+          <h3 class="text-lg font-medium">Saudi Legal & Government</h3>
+          <div class="grid gap-4 md:grid-cols-2">
+            <div><label class="block text-sm font-medium mb-1.5">Nationality</label><select class="select input"><option value="SAUDI">Saudi</option><option value="EXPAT">Expat</option></select></div>
+            <div id="nationalIdField"><label class="block text-sm font-medium mb-1.5">National ID (Saudis)</label><input type="text" class="input" placeholder="1012345678"></div>
+            <div id="iqamaField" class="hidden"><label class="block text-sm font-medium mb-1.5">Iqama Number (Expats)</label><input type="text" class="input" placeholder="2156789012"></div>
+            <div><label class="block text-sm font-medium mb-1.5">Iqama Issue Date</label><input type="date" class="input"></div>
+            <div><label class="block text-sm font-medium mb-1.5">Iqama Expiry Date</label><input type="date" class="input"></div>
+            <div><label class="block text-sm font-medium mb-1.5">Border Number</label><input type="text" class="input" placeholder="1234567890"></div>
+            <div><label class="block text-sm font-medium mb-1.5">Passport Number</label><input type="text" class="input" placeholder="A1234567"></div>
+            <div><label class="block text-sm font-medium mb-1.5">Passport Expiry Date</label><input type="date" class="input"></div>
+            <div><label class="block text-sm font-medium mb-1.5">Passport Issue Country</label><input type="text" class="input" placeholder="Saudi Arabia"></div>
+            <div id="sponsorField" class="hidden"><label class="block text-sm font-medium mb-1.5">Sponsor Name</label><input type="text" class="input" placeholder="Company Name"></div>
+            <div><label class="block text-sm font-medium mb-1.5">GOSI Number</label><input type="text" class="input" placeholder="123456789012"></div>
+            <div class="flex items-center gap-2"><input type="checkbox" id="gosiApplicable" class="h-4 w-4" checked><label for="gosiApplicable" class="text-sm">GOSI Applicable</label></div>
+            <div><label class="block text-sm font-medium mb-1.5">Qiwa Contract ID</label><input type="text" class="input" placeholder="QIWA-EMP-001"></div>
+            <div><label class="block text-sm font-medium mb-1.5">Qiwa Contract Status</label><input type="text" class="input" placeholder="ACTIVE"></div>
+            <div><label class="block text-sm font-medium mb-1.5">Muqeem Status</label><input type="text" class="input" placeholder="ACTIVE"></div>
+            <div id="visaField" class="hidden"><label class="block text-sm font-medium mb-1.5">Visa Number</label><input type="text" class="input" placeholder="VISA-2022-001234"></div>
+            <div id="visaExpiryField" class="hidden"><label class="block text-sm font-medium mb-1.5">Visa Expiry Date</label><input type="date" class="input"></div>
+          </div>
+          <div class="flex justify-end gap-2 pt-4 border-t">
+            <button class="btn btn-outline" id="step2Back">Back</button>
+            <button class="btn btn-primary" id="step2Next">Next</button>
+          </div>
+        </div>
+
+        <!-- Step 3: Compensation -->
+        <div id="step3" class="step-content hidden space-y-6">
+          <h3 class="text-lg font-medium">Compensation & Banking</h3>
+          <div class="grid gap-4 md:grid-cols-2">
+            <div><label class="block text-sm font-medium mb-1.5">Contract Type</label><select class="select input"><option value="UNLIMITED">Unlimited</option><option value="FIXED_TERM">Fixed Term</option></select></div>
+            <div><label class="block text-sm font-medium mb-1.5">Join Date</label><input type="date" class="input"></div>
+            <div><label class="block text-sm font-medium mb-1.5">Probation End Date</label><input type="date" class="input"></div>
+            <div id="contractEndField"><label class="block text-sm font-medium mb-1.5">Contract End Date</label><input type="date" class="input"></div>
+          </div>
+          <div class="grid gap-4 md:grid-cols-2">
+            <div><label class="block text-sm font-medium mb-1.5">Position (EN)</label><input type="text" class="input" placeholder="Software Engineer"></div>
+            <div><label class="block text-sm font-medium mb-1.5">Position (AR)</label><input type="text" class="input" placeholder="مهندس برمجيات"></div>
+          </div>
+          <div><label class="block text-sm font-medium mb-1.5">Grade Level</label><input type="number" class="input" placeholder="1" min="1" max="10"></div>
+          <div class="grid gap-4 md:grid-cols-4">
+            <div><label class="block text-sm font-medium mb-1.5">Basic Salary (SAR)</label><input type="number" class="input" placeholder="10000" step="100"></div>
+            <div><label class="block text-sm font-medium mb-1.5">Housing Allowance (SAR)</label><input type="number" class="input" placeholder="3000" step="100"></div>
+            <div><label class="block text-sm font-medium mb-1.5">Transport Allowance (SAR)</label><input type="number" class="input" placeholder="1000" step="100"></div>
+            <div><label class="block text-sm font-medium mb-1.5">Other Allowances (SAR)</label><input type="number" class="input" placeholder="500" step="100"></div>
+          </div>
+          <div class="grid gap-4 md:grid-cols-3">
+            <div><label class="block text-sm font-medium mb-1.5">Bank Name</label><select class="select input"><option value="AL_RAJHI">Al Rajhi</option><option value="SNB">SNB</option><option value="RIYAD_BANK">Riyad Bank</option><option value="SABB">SABB</option><option value="ALINMA">Alinma</option><option value="OTHER">Other</option></select></div>
+            <div><label class="block text-sm font-medium mb-1.5">IBAN</label><input type="text" class="input" placeholder="SA0380000000608010167519"></div>
+            <div><label class="block text-sm font-medium mb-1.5">Account Holder Name</label><input type="text" class="input" placeholder="Abdullah Al-Saud"></div>
+          </div>
+          <div class="flex justify-end gap-2 pt-4 border-t">
+            <button class="btn btn-outline" id="step3Back">Back</button>
+            <button class="btn btn-primary" id="step3Submit">Save Employee</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Request Leave Modal -->
+  <div class="fixed inset-0 z-50 hidden items-center justify-center p-4" id="leaveModal">
+    <div class="fixed inset-0 bg-black/50" id="leaveModalBackdrop"></div>
+    <div class="relative z-10 w-full max-w-2xl rounded-xl bg-white shadow-xl">
+      <div class="p-6 border-b border-slate-200"><h3 class="text-lg font-semibold">Request Leave</h3></div>
+      <div class="p-6 space-y-4" id="leaveForm">
+        <div><label class="block text-sm font-medium mb-1.5">Leave Type</label><select class="select input" id="leaveType"><option value="ANNUAL">Annual Leave</option><option value="SICK">Sick Leave</option><option value="HAJJ">Hajj Leave</option><option value="MARRIAGE">Marriage Leave</option><option value="PATERNITY">Paternity Leave</option><option value="BEREAVEMENT">Bereavement Leave</option><option value="MATERNITY">Maternity Leave</option><option value="UNPAID">Unpaid Leave</option><option value="EMERGENCY">Emergency Leave</option></select></div>
+        <div class="grid gap-4 md:grid-cols-2"><div><label class="block text-sm font-medium mb-1.5">Start Date</label><input type="date" class="input" id="leaveStart"></div><div><label class="block text-sm font-medium mb-1.5">End Date</label><input type="date" class="input" id="leaveEnd"></div></div>
+        <div><label class="block text-sm font-medium mb-1.5">Reason</label><textarea class="input min-h-[80px] resize-y" id="leaveReason" placeholder="Reason for leave..."></textarea></div>
+        <div class="flex justify-end gap-2 pt-4 border-t"><button class="btn btn-outline" id="leaveCancel">Cancel</button><button class="btn btn-primary" id="leaveSubmit">Submit</button></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="fixed bottom-4 right-4 flex flex-col gap-2 z-50" id="toastContainer"></div>
+
+  <script>
+    // ============================================
+    // DATA
+    // ============================================
+    
+    const employees = [
+      { id: '1', employeeNumber: 'EMP-001', firstNameEn: 'Abdullah', lastNameEn: 'Al-Saud', firstNameAr: 'عبدالله', lastNameAr: 'آل سعود', positionEn: 'Chief Executive Officer', positionAr: 'الرئيس التنفيذي', department: 'Executive Management', branch: 'Riyadh Headquarters', nationality: 'SAUDI', nationalId: '1012345678', iqamaNumber: null, gosiStatus: 'ACTIVE', basicSalary: 45000, housingAllowance: 15000, transportAllowance: 5000, otherAllowances: 10000, joinDate: '2010-01-15', status: 'ACTIVE', avatarUrl: null },
+      { id: '2', employeeNumber: 'EMP-002', firstNameEn: 'Fatima', lastNameEn: 'Al-Ghamdi', firstNameAr: 'فاطمة', lastNameAr: 'الغمدی', positionEn: 'HR Director', positionAr: 'مديرة الموارد البشرية', department: 'Human Resources', branch: 'Riyadh Headquarters', nationality: 'SAUDI', nationalId: '1023456789', iqamaNumber: null, gosiStatus: 'ACTIVE', basicSalary: 28000, housingAllowance: 10000, transportAllowance: 3000, otherAllowances: 5000, joinDate: '2012-03-01', status: 'ACTIVE', avatarUrl: null },
+      { id: '3', employeeNumber: 'EMP-003', firstNameEn: 'Mohammed', lastNameEn: 'Al-Otaibi', firstNameAr: 'محمد', lastNameAr: 'العتيبي', positionEn: 'Finance Manager', positionAr: 'مدير المالية', department: 'Finance & Accounting', branch: 'Riyadh Headquarters', nationality: 'SAUDI', nationalId: '1034567890', iqamaNumber: null, gosiStatus: 'ACTIVE', basicSalary: 22000, housingAllowance: 8000, transportAllowance: 2500, otherAllowances: 4000, joinDate: '2015-09-01', status: 'ACTIVE', avatarUrl: null },
+      { id: '4', employeeNumber: 'EMP-004', firstNameEn: 'Sarah', lastNameEn: 'Al-Qahtani', firstNameAr: 'سارة', lastNameAr: 'القحطاني', positionEn: 'IT Manager', positionAr: 'مديرة تقنية المعلومات', department: 'Information Technology', branch: 'Riyadh Headquarters', nationality: 'SAUDI', nationalId: '1045678901', iqamaNumber: null, gosiStatus: 'ACTIVE', basicSalary: 20000, housingAllowance: 7000, transportAllowance: 2000, otherAllowances: 3000, joinDate: '2018-02-15', status: 'ACTIVE', avatarUrl: null },
+      { id: '5', employeeNumber: 'EMP-005', firstNameEn: 'Khalid', lastNameEn: 'Al-Mutairi', firstNameAr: 'خالد', lastNameAr: 'المطيري', positionEn: 'Senior Sales Executive', positionAr: 'تنفيذي مبيعات أول', department: 'Sales & Marketing', branch: 'Riyadh Headquarters', nationality: 'SAUDI', nationalId: '1056789012', iqamaNumber: null, gosiStatus: 'ACTIVE', basicSalary: 15000, housingAllowance: 5000, transportAllowance: 3000, otherAllowances: 5000, joinDate: '2019-06-01', status: 'ACTIVE', avatarUrl: null },
+      { id: '6', employeeNumber: 'EMP-006', firstNameEn: 'Rajesh', lastNameEn: 'Kumar', firstNameAr: 'راجيش', lastNameAr: 'كومار', positionEn: 'Production Manager', positionAr: 'مدير الإنتاج', department: 'Production', branch: 'Jeddah Manufacturing Plant', nationality: 'EXPAT', nationalId: null, iqamaNumber: '2156789012', gosiStatus: 'ACTIVE', basicSalary: 18000, housingAllowance: 5000, transportAllowance: 1500, otherAllowances: 2000, joinDate: '2022-02-01', status: 'ACTIVE', avatarUrl: null },
+      { id: '7', employeeNumber: 'EMP-007', firstNameEn: 'Ahmed', lastNameEn: 'Hassan', firstNameAr: 'أحمد', lastNameAr: 'حسن', positionEn: 'Quality Engineer', positionAr: 'مهندس جودة', department: 'Quality Assurance', branch: 'Jeddah Manufacturing Plant', nationality: 'EXPAT', nationalId: null, iqamaNumber: '2267890123', gosiStatus: 'ACTIVE', basicSalary: 12000, housingAllowance: 3000, transportAllowance: 1000, otherAllowances: 1500, joinDate: '2023-04-01', status: 'ACTIVE', avatarUrl: null },
+      { id: '8', employeeNumber: 'EMP-008', firstNameEn: 'Muhammad', lastNameEn: 'Ali', firstNameAr: 'محمد', lastNameAr: 'علي', positionEn: 'Maintenance Technician', positionAr: 'فني صيانة', department: 'Maintenance & Engineering', branch: 'Jeddah Manufacturing Plant', nationality: 'EXPAT', nationalId: null, iqamaNumber: '2378901234', gosiStatus: 'ACTIVE', basicSalary: 5000, housingAllowance: 1500, transportAllowance: 500, otherAllowances: 500, joinDate: '2024-02-01', status: 'PROBATION', avatarUrl: null },
+      { id: '9', employeeNumber: 'EMP-009', firstNameEn: 'Omar', lastNameEn: 'Al-Dossary', firstNameAr: 'عمر', lastNameAr: 'الدوسري', positionEn: 'Sales Representative', positionAr: 'مندوب مبيعات', department: 'Eastern Region Sales', branch: 'Dammam Sales Branch', nationality: 'SAUDI', nationalId: '1067890123', iqamaNumber: null, gosiStatus: 'ACTIVE', basicSalary: 10000, housingAllowance: 3000, transportAllowance: 2000, otherAllowances: 2000, joinDate: '2021-03-15', status: 'ACTIVE', avatarUrl: null },
+      { id: '10', employeeNumber: 'EMP-010', firstNameEn: 'Maria', lastNameEn: 'Santos', firstNameAr: 'ماريا', lastNameAr: 'سانتوس', positionEn: 'Accountant', positionAr: 'محاسبة', department: 'Finance & Accounting', branch: 'Riyadh Headquarters', nationality: 'EXPAT', nationalId: null, iqamaNumber: '2489012345', gosiStatus: 'ACTIVE', basicSalary: 8000, housingAllowance: 2000, transportAllowance: 800, otherAllowances: 1000, joinDate: '2022-09-01', status: 'ACTIVE', avatarUrl: null },
+      { id: '11', employeeNumber: 'EMP-011', firstNameEn: 'Aisha', lastNameEn: 'Al-Harbi', firstNameAr: 'عائشة', lastNameAr: 'الحربي', positionEn: 'HR Specialist', positionAr: 'أخصائي موارد بشرية', department: 'Human Resources', branch: 'Riyadh Headquarters', nationality: 'SAUDI', nationalId: '1078901234', iqamaNumber: null, gosiStatus: 'ACTIVE', basicSalary: 7000, housingAllowance: 2000, transportAllowance: 800, otherAllowances: 500, joinDate: '2024-10-01', status: 'PROBATION', avatarUrl: null },
+      { id: '12', employeeNumber: 'EMP-012', firstNameEn: 'Abdul', lastNameEn: 'Rahman', firstNameAr: 'عبدالرحمن', lastNameAr: 'رحمن', positionEn: 'Factory Operator', positionAr: 'عامل مصنع', department: 'Production', branch: 'Jeddah Manufacturing Plant', nationality: 'EXPAT', nationalId: null, iqamaNumber: '2590123456', gosiStatus: 'ACTIVE', basicSalary: 3500, housingAllowance: 1000, transportAllowance: 300, otherAllowances: 200, joinDate: '2022-07-01', status: 'ACTIVE', avatarUrl: null }
+    ];
+
+    const leaveBalances = [
+      { type: 'ANNUAL', label: 'Annual Leave', labelAr: 'إجازة سنوية', entitled: 30, used: 10, balance: 20 },
+      { type: 'SICK', label: 'Sick Leave', labelAr: 'إجازة مرضية', entitled: 120, used: 3, balance: 117 },
+      { type: 'HAJJ', label: 'Hajj Leave', labelAr: 'إجازة حج', entitled: 15, used: 0, balance: 15 },
+      { type: 'MARRIAGE', label: 'Marriage Leave', labelAr: 'إجازة زواج', entitled: 5, used: 0, balance: 5 },
+      { type: 'PATERNITY', label: 'Paternity Leave', labelAr: 'إجازة أبوة', entitled: 3, used: 0, balance: 3 },
+      { type: 'BEREAVEMENT', label: 'Bereavement Leave', labelAr: 'إجازة وفاة قريب', entitled: 5, used: 0, balance: 5 },
+      { type: 'MATERNITY', label: 'Maternity Leave', labelAr: 'إجازة أمومة', entitled: 70, used: 0, balance: 70 },
+      { type: 'UNPAID', label: 'Unpaid Leave', labelAr: 'إجازة بدون راتب', entitled: 0, used: 0, balance: 0 },
+      { type: 'EMERGENCY', label: 'Emergency Leave', labelAr: 'إجازة طارئة', entitled: 0, used: 0, balance: 0 }
+    ];
+
+    const leavePoliciesData = [
+      { title: 'Annual Leave', titleAr: 'إجازة سنوية', details: ['21 days (< 5 years)', '30 days (≥ 5 years)'], detailsAr: ['21 يوم (أقل من 5 سنوات)', '30 يوم (5 سنوات فأكثر)'] },
+      { title: 'Sick Leave', titleAr: 'إجازة مرضية', details: ['First 30 days: 100% pay', 'Next 60 days: 75% pay', 'Next 30 days: Unpaid'], detailsAr: ['أول 30 يوم: راتب كامل', 'الـ 60 يوم التالية: 75% راتب', 'الـ 30 يوم التالية: بدون راتب'] },
+      { title: 'Hajj Leave', titleAr: 'إجازة حج', details: ['10-15 days (once per service)'], detailsAr: ['10-15 يوم (مرة واحدة في الخدمة)'] },
+      { title: 'Marriage', titleAr: 'إجازة زواج', details: ['5 days'], detailsAr: ['5 أيام'] },
+      { title: 'Paternity', titleAr: 'إجازة أبوة', details: ['3 days'], detailsAr: ['3 أيام'] },
+      { title: 'Bereavement', titleAr: 'إجازة وفاة قريب', details: ['5 days'], detailsAr: ['5 أيام'] },
+      { title: 'Maternity', titleAr: 'إجازة أمومة', details: ['10 weeks'], detailsAr: ['10 أسابيع'] }
+    ];
+
+    const leaveRequests = [
+      { id: '1', employeeId: '5', employeeName: 'Khalid Al-Mutairi', employeeNameAr: 'خالد المطيري', employeeNumber: 'EMP-005', leaveType: 'ANNUAL', startDate: '2024-12-15', endDate: '2024-12-19', totalDays: 5, reason: 'Family vacation', status: 'APPROVED' },
+      { id: '2', employeeId: '7', employeeName: 'Ahmed Hassan', employeeNameAr: 'أحمد حسن', employeeNumber: 'EMP-007', leaveType: 'SICK', startDate: '2024-11-28', endDate: '2024-11-30', totalDays: 3, reason: 'Flu and fever', status: 'APPROVED' },
+      { id: '3', employeeId: '11', employeeName: 'Aisha Al-Harbi', employeeNameAr: 'عائشة الحربي', employeeNumber: 'EMP-011', leaveType: 'ANNUAL', startDate: '2025-01-10', endDate: '2025-01-14', totalDays: 5, reason: 'Personal matters', status: 'PENDING' },
+      { id: '4', employeeId: '1', employeeName: 'Abdullah Al-Saud', employeeNameAr: 'عبدالله آل سعود', employeeNumber: 'EMP-001', leaveType: 'HAJJ', startDate: '2024-06-10', endDate: '2024-06-24', totalDays: 15, reason: 'Hajj pilgrimage', status: 'APPROVED' },
+      { id: '5', employeeId: '2', employeeName: 'Fatima Al-Ghamdi', employeeNameAr: 'فاطمة الغمدي', employeeNumber: 'EMP-002', leaveType: 'MATERNITY', startDate: '2025-03-01', endDate: '2025-05-10', totalDays: 70, reason: 'Maternity leave', status: 'PENDING' }
+    ];
+
+    const payrollData = [
+      { id: '1', employeeId: '1', employeeName: 'Abdullah Al-Saud', employeeNumber: 'EMP-001', department: 'Executive Management', basicSalary: 45000, housingAllowance: 15000, transportAllowance: 5000, otherAllowances: 10000, overtimePay: 0, bonus: 5000, commission: 0, totalEarnings: 80000, employeeGosi: 4387.50, unpaidLeaveDeduction: 0, lateDeduction: 0, loanDeduction: 0, advanceDeduction: 0, otherDeductions: 0, totalDeductions: 4387.50, employerGosi: 5287.50, netSalary: 75612.50, workingDays: 22, actualWorkingDays: 22, overtimeHours: 0 },
+      { id: '2', employeeId: '2', employeeName: 'Fatima Al-Ghamdi', employeeNumber: 'EMP-002', department: 'Human Resources', basicSalary: 28000, housingAllowance: 10000, transportAllowance: 3000, otherAllowances: 5000, overtimePay: 0, bonus: 2000, commission: 0, totalEarnings: 48000, employeeGosi: 3705.00, unpaidLeaveDeduction: 0, lateDeduction: 0, loanDeduction: 0, advanceDeduction: 0, otherDeductions: 0, totalDeductions: 3705.00, employerGosi: 4465.00, netSalary: 44295.00, workingDays: 22, actualWorkingDays: 22, overtimeHours: 0 },
+      { id: '3', employeeId: '6', employeeName: 'Rajesh Kumar', employeeNumber: 'EMP-006', department: 'Production', basicSalary: 18000, housingAllowance: 5000, transportAllowance: 1500, otherAllowances: 2000, overtimePay: 1200, bonus: 0, commission: 0, totalEarnings: 27700, employeeGosi: 0, unpaidLeaveDeduction: 0, lateDeduction: 0, loanDeduction: 500, advanceDeduction: 0, otherDeductions: 0, totalDeductions: 500, employerGosi: 460.00, netSalary: 27200.00, workingDays: 26, actualWorkingDays: 25, overtimeHours: 10 }
+    ];
+
+    const attendanceData = [
+      { id: '1', employeeId: '1', employeeName: 'Abdullah Al-Saud', employeeNameAr: 'عبدالله آل سعود', employeeNumber: 'EMP-001', department: 'Executive Management', shift: 'Morning Shift', date: '2024-11-28', checkInTime: '08:00', checkOutTime: '17:15', lateMinutes: 0, earlyLeaveMinutes: 0, overtimeHours: 0.25, status: 'PRESENT' },
+      { id: '2', employeeId: '2', employeeName: 'Fatima Al-Ghamdi', employeeNameAr: 'فاطمة الغمدي', employeeNumber: 'EMP-002', department: 'Human Resources', shift: 'Morning Shift', date: '2024-11-28', checkInTime: '08:15', checkOutTime: '17:00', lateMinutes: 15, earlyLeaveMinutes: 0, overtimeHours: 0, status: 'LATE' },
+      { id: '3', employeeId: '6', employeeName: 'Rajesh Kumar', employeeNameAr: 'راجيش كومار', employeeNumber: 'EMP-006', department: 'Production', shift: 'Factory Shift A', date: '2024-11-28', checkInTime: '06:00', checkOutTime: '14:30', lateMinutes: 0, earlyLeaveMinutes: 0, overtimeHours: 0.5, status: 'PRESENT' },
+      { id: '4', employeeId: '7', employeeName: 'Ahmed Hassan', employeeNameAr: 'أحمد حسن', employeeNumber: 'EMP-007', department: 'Quality Assurance', shift: 'Factory Shift A', date: '2024-11-28', checkInTime: null, checkOutTime: null, lateMinutes: 0, earlyLeaveMinutes: 0, overtimeHours: 0, status: 'ON_LEAVE' },
+      { id: '5', employeeId: '12', employeeName: 'Abdul Rahman', employeeNameAr: 'عبدالرحمن', employeeNumber: 'EMP-012', department: 'Production', shift: 'Factory Shift C', date: '2024-11-28', checkInTime: '22:00', checkOutTime: '06:30', lateMinutes: 0, earlyLeaveMinutes: 0, overtimeHours: 0.5, status: 'PRESENT' }
+    ];
+
+    const shifts = [
+      { id: '1', name: 'Morning Shift', nameAr: 'وردية صباحية', code: 'MORNING', startTime: '08:00', endTime: '17:00', breakDuration: 60, workingDays: [1,2,3,4,5], isRamadan: false },
+      { id: '2', name: 'Morning Shift (Ramadan)', nameAr: 'وردية صباحية (رمضان)', code: 'MORNING-RAM', startTime: '09:00', endTime: '15:00', breakDuration: 30, workingDays: [1,2,3,4,5], isRamadan: true },
+      { id: '3', name: 'Factory Shift A', nameAr: 'وردية مصنع أ', code: 'FACT-A', startTime: '06:00', endTime: '14:00', breakDuration: 45, workingDays: [1,2,3,4,5,6], isRamadan: false },
+      { id: '4', name: 'Factory Shift B', nameAr: 'وردية مصنع ب', code: 'FACT-B', startTime: '14:00', endTime: '22:00', breakDuration: 45, workingDays: [1,2,3,4,5,6], isRamadan: false },
+      { id: '5', name: 'Factory Shift C (Night)', nameAr: 'وردية مصنع ج (ليلية)', code: 'FACT-C', startTime: '22:00', endTime: '06:00', breakDuration: 45, workingDays: [1,2,3,4,5,6], isRamadan: false }
+    ];
+
+    const govSyncData = [
+      { id: '1', platform: 'QIWA', name: 'Qiwa - Contract Authentication', nameAr: 'قوى - توثيق العقود', description: 'Sync employment contracts with Ministry of HR', lastSync: '2024-11-01', status: 'SUCCESS', recordsProcessed: 12, recordsFailed: 0 },
+      { id: '2', platform: 'GOSI', name: 'GOSI - Monthly Wage Sync', nameAr: 'التأمينات الاجتماعية - مزامنة الأجور', description: 'Submit monthly wage declarations', lastSync: '2024-11-15', status: 'SUCCESS', recordsProcessed: 12, recordsFailed: 0 },
+      { id: '3', platform: 'MUDAD', name: 'Mudad - WPS Compliance', nameAr: 'مدد - الامتثال لحماية الأجور', description: 'Submit WPS payroll files for wage protection', lastSync: '2024-11-25', status: 'SUCCESS', recordsProcessed: 12, recordsFailed: 0 },
+      { id: '4', platform: 'MUQEEM', name: 'Muqeem - Iqama/Visa Alerts', nameAr: 'مقيم - تنبيهات الإقامة والتأشيرات', description: 'Monitor expatriate residency and visa status', lastSync: '2024-11-28', status: 'PARTIAL', recordsProcessed: 10, recordsFailed: 2 }
+    ];
+
+    const auditLogs = [
+      { platform: 'QIWA', operation: 'SYNC_CONTRACTS', status: 'SUCCESS', date: '2024-11-01', processed: 12, failed: 0 },
+      { platform: 'GOSI', operation: 'SYNC_WAGES', status: 'SUCCESS', date: '2024-11-15', processed: 12, failed: 0 },
+      { platform: 'MUDAD', operation: 'WPS_SUBMIT', status: 'SUCCESS', date: '2024-11-25', processed: 12, failed: 0 },
+      { platform: 'MUQEEM', operation: 'IQAMA_CHECK', status: 'PARTIAL', date: '2024-11-28', processed: 10, failed: 2 }
+    ];
+
+    const branches = [
+      { id: 'branch-riyadh-hq', nameEn: 'Riyadh Headquarters', nameAr: 'المقر الرئيسي - الرياض', code: 'RYH-HQ', city: 'Riyadh', isHeadquarters: true },
+      { id: 'branch-jeddah-plant', nameEn: 'Jeddah Manufacturing Plant', nameAr: 'مصنع جدة', code: 'JED-PLANT', city: 'Jeddah', isHeadquarters: false },
+      { id: 'branch-dammam-branch', nameEn: 'Dammam Sales Branch', nameAr: 'فرع الدمام للمبيعات', code: 'DMM-SALES', city: 'Dammam', isHeadquarters: false }
+    ];
+
+    const departments = [
+      { id: 'dept-executive', nameEn: 'Executive Management', nameAr: 'الإدارة التنفيذية', code: 'EXEC', branch: 'Riyadh Headquarters' },
+      { id: 'dept-hr', nameEn: 'Human Resources', nameAr: 'الموارد البشرية', code: 'HR', branch: 'Riyadh Headquarters' },
+      { id: 'dept-finance', nameEn: 'Finance & Accounting', nameAr: 'المالية والمحاسبة', code: 'FIN', branch: 'Riyadh Headquarters' },
+      { id: 'dept-it', nameEn: 'Information Technology', nameAr: 'تقنية المعلومات', code: 'IT', branch: 'Riyadh Headquarters' },
+      { id: 'dept-sales', nameEn: 'Sales & Marketing', nameAr: 'المبيعات والتسويق', code: 'SAL', branch: 'Riyadh Headquarters' },
+      { id: 'dept-production', nameEn: 'Production', nameAr: 'الإنتاج', code: 'PROD', branch: 'Jeddah Manufacturing Plant' },
+      { id: 'dept-quality', nameEn: 'Quality Assurance', nameAr: 'ضمان الجودة', code: 'QA', branch: 'Jeddah Manufacturing Plant' },
+      { id: 'dept-maintenance', nameEn: 'Maintenance & Engineering', nameAr: 'الصيانة والهندسة', code: 'MAINT', branch: 'Jeddah Manufacturing Plant' },
+      { id: 'dept-dammam-sales', nameEn: 'Eastern Region Sales', nameAr: 'مبيعات المنطقة الشرقية', code: 'DMM-SAL', branch: 'Dammam Sales Branch' }
+    ];
+
+    const expiryData = [
+      { id: '1', employeeName: 'Abdul Rahman', employeeNameAr: 'عبدالرحمن', employeeNumber: 'EMP-012', type: 'iqama', expiryDate: '2024-12-20', daysLeft: 12, status: 'expiring_soon' },
+      { id: '2', employeeName: 'Muhammad Ali', employeeNameAr: 'محمد علي', employeeNumber: 'EMP-008', type: 'iqama', expiryDate: '2026-01-19', daysLeft: 42, status: 'expiring_later' },
+      { id: '3', employeeName: 'Khalid Al-Mutairi', employeeNameAr: 'خالد المطيري', employeeNumber: 'EMP-005', type: 'passport', expiryDate: '2026-09-30', daysLeft: 296, status: 'valid' },
+      { id: '4', employeeName: 'Aisha Al-Harbi', employeeNameAr: 'عائشة الحربي', employeeNumber: 'EMP-011', type: 'probation', expiryDate: '2025-01-01', daysLeft: 24, status: 'expiring_soon' },
+      { id: '5', employeeName: 'Abdul Rahman', employeeNameAr: 'عبدالرحمن', employeeNumber: 'EMP-012', type: 'qiwa', expiryDate: '2024-12-31', daysLeft: 23, status: 'expiring_soon' }
+    ];
+
+    // ============================================
+    // STATE
+    // ============================================
+    
+    let currentLocale = 'en';
+    let currentPage = 'dashboard';
+    let filteredEmployees = [...employees];
+    let currentEmpStep = 1;
+    let ramadanMode = false;
+    let clockedIn = false;
+    let onBreak = false;
+    let complianceTab = 'sync';
+    let settingsTab = 'company';
+    let eosbResult = null;
+    let selectedEosbEmp = employees[0];
+    let eosbTermReason = 'EMPLOYER_TERMINATION';
+    let eosbTermDate = '2024-12-31';
+    let eosbLastWorkDate = '2024-12-31';
+    let eosbUnusedLeave = 10;
+    let eosbNoticeDays = 30;
+    let eosbNoticePaid = true;
+    let eosbOtherDues = 0;
+
+    // ============================================
+    // UTILITIES
+    // ============================================
+    
+    function formatCurrency(amount, locale = currentLocale) {
+      return new Intl.NumberFormat(locale === 'ar' ? 'ar-SA' : 'en-US', {
+        style: 'currency',
+        currency: 'SAR',
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }).format(amount);
+    }
+
+    function formatDate(dateStr, locale = currentLocale) {
+      if (!dateStr) return '-';
+      const d = new Date(dateStr);
+      return new Intl.DateTimeFormat(locale === 'ar' ? 'ar-SA' : 'en-GB', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric'
+      }).format(d);
+    }
+
+    function getInitials(nameEn, nameAr) {
+      if (nameAr) return nameAr.split(' ').map(p => p[0]).join('').slice(0, 2);
+      return nameEn.split(' ').map(p => p[0]).join('').slice(0, 2).toUpperCase();
+    }
+
+    function getStatusBadge(status) {
+      const variants = { ACTIVE: 'success', ON_LEAVE: 'info', PROBATION: 'warning', TERMINATED: 'error', RESIGNED: 'neutral' };
+      const labels = { ACTIVE: currentLocale === 'ar' ? 'نشط' : 'Active', ON_LEAVE: currentLocale === 'ar' ? 'في إجازة' : 'On Leave', PROBATION: currentLocale === 'ar' ? 'فترة تجربة' : 'Probation', TERMINATED: currentLocale === 'ar' ? 'منهي' : 'Terminated', RESIGNED: currentLocale === 'ar' ? 'مستقيل' : 'Resigned' };
+      return `<span class="badge badge-${variants[status] || 'neutral'}">${labels[status] || status}</span>`;
+    }
+
+    function getNationalityBadge(nat) {
+      return `<span class="badge badge-${nat === 'SAUDI' ? 'success' : 'info'}">${nat === 'SAUDI' ? (currentLocale === 'ar' ? 'سعودي' : 'Saudi') : (currentLocale === 'ar' ? 'وافد' : 'Expat')}</span>`;
+    }
+
+    function getGosiBadge(status) {
+      const variants = { ACTIVE: 'success', INACTIVE: 'error', PENDING: 'warning' };
+      return `<span class="badge badge-${variants[status] || 'neutral'}">${status}</span>`;
+    }
+
+    function getLeaveStatusBadge(status) {
+      const variants = { PENDING: 'warning', APPROVED: 'success', REJECTED: 'error', CANCELLED: 'neutral' };
+      const labels = { PENDING: currentLocale === 'ar' ? 'قيد الانتظار' : 'Pending', APPROVED: currentLocale === 'ar' ? 'معتمد' : 'Approved', REJECTED: currentLocale === 'ar' ? 'مرفوض' : 'Rejected', CANCELLED: currentLocale === 'ar' ? 'ملغي' : 'Cancelled' };
+      return `<span class="badge badge-${variants[status] || 'neutral'}">${labels[status] || status}</span>`;
+    }
+
+    function getExpiryStatus(expiryDate) {
+      if (!expiryDate) return { label: currentLocale === 'ar' ? 'غير محدد' : 'N/A', variant: 'neutral' };
+      const days = Math.ceil((new Date(expiryDate).getTime() - Date.now()) / (1000 * 60 * 60 * 24));
+      if (days < 0) return { label: currentLocale === 'ar' ? 'منتهية' : 'Expired', variant: 'error' };
+      if (days <= 30) return { label: `${days} ${currentLocale === 'ar' ? 'يوم' : 'days'}`, variant: 'warning' };
+      if (days <= 60) return { label: `${days} ${currentLocale === 'ar' ? 'يوم' : 'days'}`, variant: 'info' };
+      return { label: currentLocale === 'ar' ? 'صالحة' : 'Valid', variant: 'success' };
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const bgColors = { info: 'bg-blue-600', success: 'bg-green-600', warning: 'bg-amber-600', error: 'bg-red-600' };
+      toast.className = `flex items-center gap-3 px-4 py-3 rounded-lg shadow-lg text-white ${bgColors[type]} animate-slide-in`;
+      toast.innerHTML = `<span>${message}</span><button class="ml-2 text-white hover:text-slate-200" onclick="this.parentElement.remove()">×</button>`;
+      container.appendChild(toast);
+      setTimeout(() => toast.remove(), 5000);
+    }
+
+    function setLocale(locale) {
+      currentLocale = locale;
+      document.documentElement.lang = locale;
+      document.documentElement.dir = locale === 'ar' ? 'rtl' : 'ltr';
+      document.body.style.fontFamily = locale === 'ar' ? "'Noto Sans Arabic', system-ui, sans-serif" : "'Inter', system-ui, sans-serif";
+      
+      document.querySelectorAll('.lang-btn').forEach(btn => {
+        const isActive = btn.dataset.lang === locale;
+        btn.classList.toggle('bg-white', isActive);
+        btn.classList.toggle('text-[var(--jisr-primary)]', isActive);
+        btn.classList.toggle('shadow-sm', isActive);
+        btn.classList.toggle('text-slate-600', !isActive);
+        btn.setAttribute('aria-pressed', isActive);
+      });
+      
+      document.getElementById('pageTitle').textContent = locale === 'ar' ? 'لوحة التحكم التنفيذية للموارد البشرية' : 'Executive HR Dashboard';
+      document.getElementById('pageSubtitle').textContent = locale === 'ar' ? 'نظرة فورية فورية على القوى العاملة' : 'Real-time overview of your workforce';
+      
+      renderAll();
+    }
+
+    function showPage(page) {
+      currentPage = page;
+      document.querySelectorAll('.page-content').forEach(p => p.classList.add('hidden'));
+      document.getElementById(page + 'Page').classList.remove('hidden');
+      
+      document.querySelectorAll('.nav-item').forEach(item => {
+        const isActive = item.dataset.page === page;
+        item.classList.toggle('bg-[var(--jisr-primary)]/10', isActive);
+        item.classList.toggle('text-[var(--jisr-primary)]', isActive);
+        item.classList.toggle('text-slate-600', !isActive);
+      });
+      
+      // Update header title based on page
+      const titles = {
+        dashboard: { en: 'Executive HR Dashboard', ar: 'لوحة التحكم التنفيذية للموارد البشرية' },
+        employees: { en: 'Employee Directory', ar: 'دليل الموظفين' },
+        attendance: { en: 'Attendance & Shifts', ar: 'الحضور والورديات' },
+        leaves: { en: 'Leave Management', ar: 'إدارة الإجازات' },
+        payroll: { en: 'Payroll & WPS', ar: 'الرواتب ونظام حماية الأجور' },
+        compliance: { en: 'Saudi Compliance Center & EOSB', ar: 'مركز الامتثال السعودي ومكافأة نهاية الخدمة' },
+        settings: { en: 'Company Settings', ar: 'إعدادات الشركة' }
+      };
+      document.getElementById('pageTitle').textContent = titles[page]?.[currentLocale] || titles[page].en;
+      
+      renderAll();
+    }
+
+    function toggleSidebar() {
+      const sidebar = document.getElementById('sidebar');
+      const main = document.getElementById('mainContent');
+      sidebar.classList.toggle('w-16');
+      sidebar.classList.toggle('w-64');
+      main.classList.toggle('ml-16');
+      main.classList.toggle('ml-64');
+    }
+
+    function renderAll() {
+      renderDashboard();
+      renderEmployees();
+      renderAttendance();
+      renderLeaves();
+      renderPayroll();
+      renderCompliance();
+      renderSettings();
+      updateTime();
+    }
+
+    // ============================================
+    // RENDER FUNCTIONS
+    // ============================================
+    
+    function renderDashboard() {
+      // Expiry Tracker
+      const expiryList = document.getElementById('expiryList');
+      if (expiryList) {
+        expiryList.innerHTML = expiryData.map(item => {
+          const statusInfo = getExpiryStatus(item.expiryDate);
+          const typeIcons = { iqama: '<svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 7V5a2 2 0 012-2h2a2 2 0 012 2v2m-4 0h.01M17 11V5a2 2 0 00-2-2H9a2 2 0 00-2 2v2m10 0h.01M6 17H4a2 2 0 01-2-2V9a2 2 0 012-2h2m10 0h.01M10 17h.01M17 17h.01M6 14a2 2 0 01-2-2v-2a2 2 0 012-2h2m10 0h.01"/></svg>', passport: '<svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>', qiwa: '<svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>', probation: '<svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>' };
+          const typeLabels = { iqama: currentLocale === 'ar' ? 'الإقامة' : 'Iqama', passport: currentLocale === 'ar' ? 'جواز السفر' : 'Passport', qiwa: currentLocale === 'ar' ? 'عقد قوى' : 'Qiwa Contract', probation: currentLocale === 'ar' ? 'فترة التجربة' : 'Probation' };
+          
+          return `<div class="flex items-center gap-3 p-3 rounded-lg border ${statusInfo.variant === 'error' ? 'bg-red-50 border-red-200' : statusInfo.variant === 'warning' ? 'bg-amber-50 border-amber-200' : statusInfo.variant === 'info' ? 'bg-blue-50 border-blue-200' : 'bg-green-50 border-green-200'}">
+            <div class="flex h-8 w-8 items-center justify-center rounded-lg ${statusInfo.variant === 'error' ? 'bg-red-100 text-red-600' : statusInfo.variant === 'warning' ? 'bg-amber-100 text-amber-600' : statusInfo.variant === 'info' ? 'bg-blue-100 text-blue-600' : 'bg-green-100 text-green-600'}">${typeIcons[item.type]}</div>
+            <div class="flex-1 min-w-0">
+              <p class="font-medium text-sm">${item.employeeName} / ${item.employeeNameAr}</p>
+              <p class="text-xs text-muted-foreground">${item.employeeNumber} • ${typeLabels[item.type]}</p>
+            </div>
+            <div class="flex flex-col items-end gap-1">
+              <span class="badge badge-${statusInfo.variant}">${statusInfo.label}</span>
+              <span class="text-xs text-muted-foreground">${item.daysLeft > 0 ? item.daysLeft + ' ' + (currentLocale === 'ar' ? 'يوم' : 'days') : Math.abs(item.daysLeft) + ' ' + (currentLocale === 'ar' ? 'يوم مضت' : 'days ago')}</span>
+            </div>
+          </div>`;
+        }).join('');
+      }
+
+      // Charts
+      if (typeof Chart !== 'undefined') {
+        // Payroll Chart
+        const payrollCtx = document.getElementById('payrollChart');
+        if (payrollChartInstance) payrollChartInstance.destroy();
+        payrollChartInstance = new Chart(payrollCtx, {
+          type: 'bar',
+          data: {
+            labels: ['Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov'],
+            datasets: [
+              { label: currentLocale === 'ar' ? 'الرواتب' : 'Payroll', data: [285000, 292000, 288000, 295000, 301000, 298000], backgroundColor: '#1E3A8A', borderRadius: [0, 4, 4, 0] },
+              { label: currentLocale === 'ar' ? 'حصة صاحب العمل في التأمينات' : 'Employer GOSI', data: [34200, 35040, 34560, 35400, 36120, 35760], backgroundColor: '#0D9488', borderRadius: [0, 4, 4, 0] },
+              { label: currentLocale === 'ar' ? 'حصة الموظف في التأمينات' : 'Employee GOSI', data: [28500, 29200, 28800, 29500, 30100, 29800], backgroundColor: '#F59E0B', borderRadius: [0, 4, 4, 0] }
+            ]
+          },
+          options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } }, scales: { x: { grid: { color: '#e2e8f0' } }, y: { grid: { display: false } } } }
+        });
+
+        // Headcount Chart
+        const headcountCtx = document.getElementById('headcountChart');
+        const deptData = [
+          { name: 'Executive', value: 1, saudi: 1, expat: 0 },
+          { name: 'HR', value: 2, saudi: 2, expat: 0 },
+          { name: 'Finance', value: 2, saudi: 1, expat: 1 },
+          { name: 'IT', value: 1, saudi: 1, expat: 0 },
+          { name: 'Sales', value: 2, saudi: 2, expat: 0 },
+          { name: 'Production', value: 3, saudi: 0, expat: 3 },
+          { name: 'Quality', value: 1, saudi: 0, expat: 1 },
+          { name: 'Maintenance', value: 1, saudi: 0, expat: 1 }
+        ];
+        if (headcountChartInstance) headcountChartInstance.destroy();
+        headcountChartInstance = new Chart(headcountCtx, {
+          type: 'doughnut',
+          data: {
+            labels: deptData.map(d => d.name),
+            datasets: [{ data: deptData.map(d => d.value), backgroundColor: ['#1E3A8A', '#0D9488', '#F59E0B', '#EF4444', '#8B5CF6', '#EC4899', '#14B8A6', '#6366F1'] }]
+          },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+        });
+
+        // Legend
+        const legendEl = document.getElementById('chartLegend');
+        if (legendEl) {
+          legendEl.innerHTML = deptData.map((dept, i) => `<div class="flex items-center gap-1 text-xs"><span class="w-3 h-3 rounded" style="background:${['#1E3A8A', '#0D9488', '#F59E0B', '#EF4444', '#8B5CF6', '#EC4899', '#14B8A6', '#6366F1'][i]}"></span><span>${dept.name} (${dept.saudi}🇸🇦/${dept.expat}🌍)</span></div>`).join('');
+        }
+      }
+    }
+
+    let payrollChartInstance = null;
+    let headcountChartInstance = null;
+
+    function renderEmployees() {
+      const tbody = document.getElementById('empTableBody');
+      const info = document.getElementById('paginationInfo');
+      if (!tbody) return;
+      
+      tbody.innerHTML = filteredEmployees.map(emp => {
+        const gross = emp.basicSalary + emp.housingAllowance + emp.transportAllowance + emp.otherAllowances;
+        return `<tr>
+          <td><div class="avatar">${getInitials(emp.firstNameEn, emp.firstNameAr)}</div></td>
+          <td><p class="font-medium">${emp.firstNameEn} ${emp.lastNameEn}</p><p class="text-xs text-muted-foreground">${emp.firstNameAr} ${emp.lastNameAr}</p></td>
+          <td class="font-mono text-sm">${emp.employeeNumber}</td>
+          <td class="hidden md:table-cell">${emp.positionEn}</td>
+          <td class="hidden lg:table-cell">${emp.department}</td>
+          <td class="hidden md:table-cell">${emp.branch}</td>
+          <td class="hidden lg:table-cell">${getNationalityBadge(emp.nationality)}</td>
+          <td class="hidden lg:table-cell font-mono text-sm">${emp.nationalId || emp.iqamaNumber || '-'}</td>
+          <td class="hidden lg:table-cell">${getGosiBadge(emp.gosiStatus)}</td>
+          <td class="text-right font-medium">${formatCurrency(gross)}</td>
+          <td><div class="flex items-center gap-1"><button class="btn btn-ghost btn-icon" title="${currentLocale === 'ar' ? 'عرض' : 'View'}"><svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0zM2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg></button><button class="btn btn-ghost btn-icon" title="${currentLocale === 'ar' ? 'تعديل' : 'Edit'}"><svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg></button></div></td>
+        </tr>`;
+      }).join('');
+      
+      if (info) info.textContent = `${currentLocale === 'ar' ? 'عرض' : 'Showing'} ${filteredEmployees.length} ${currentLocale === 'ar' ? 'من' : 'of'} ${employees.length} ${currentLocale === 'ar' ? 'موظف' : 'employees'}`;
+    }
+
+    function filterEmployees() {
+      const search = document.getElementById('empSearch')?.value.toLowerCase() || '';
+      const dept = document.getElementById('deptFilter')?.value || '';
+      const branch = document.getElementById('branchFilter')?.value || '';
+      const nat = document.getElementById('natFilter')?.value || '';
+      const status = document.getElementById('statusFilter')?.value || '';
+      
+      filteredEmployees = employees.filter(emp => {
+        const matchesSearch = emp.employeeNumber.toLowerCase().includes(search) ||
+          `${emp.firstNameEn} ${emp.lastNameEn}`.toLowerCase().includes(search) ||
+          `${emp.firstNameAr} ${emp.lastNameAr}`.includes(search) ||
+          emp.positionEn.toLowerCase().includes(search) ||
+          (emp.nationalId?.toLowerCase().includes(search) ?? false) ||
+          (emp.iqamaNumber?.toLowerCase().includes(search) ?? false);
+        const matchesDept = !dept || emp.department === dept;
+        const matchesBranch = !branch || emp.branch === branch;
+        const matchesNat = !nat || emp.nationality === nat;
+        const matchesStatus = !status || emp.status === status;
+        return matchesSearch && matchesDept && matchesBranch && matchesNat && matchesStatus;
+      });
+      
+      renderEmployees();
+    }
+
+    function renderAttendance() {
+      const date = document.getElementById('attendanceDate')?.value || '2024-11-28';
+      const todayRecords = attendanceData.filter(r => r.date === date);
+      
+      // Update stats
+      const present = todayRecords.filter(r => r.status === 'PRESENT').length;
+      const late = todayRecords.filter(r => r.status === 'LATE').length;
+      const absent = todayRecords.filter(r => r.status === 'ABSENT').length;
+      const onLeave = todayRecords.filter(r => r.status === 'ON_LEAVE').length;
+      
+      document.getElementById('statPresent').textContent = present;
+      document.getElementById('statLate').textContent = late;
+      document.getElementById('statAbsent').textContent = absent;
+      document.getElementById('statLeave').textContent = onLeave;
+      
+      // Table
+      const container = document.getElementById('attendanceTableContainer');
+      if (container) {
+        container.innerHTML = `<table><thead><tr><th>Employee</th><th>Check In</th><th>Check Out</th><th>Late</th><th>Early Leave</th><th>OT Hours</th><th>Status</th><th>Actions</th></tr></thead><tbody>${todayRecords.map(r => `
+          <tr>
+            <td><p class="font-medium">${r.employeeName}</p><p class="text-xs text-muted-foreground">${r.employeeNumber} • ${r.department}</p></td>
+            <td>${r.checkInTime || '-'}</td>
+            <td>${r.checkOutTime || '-'}</td>
+            <td class="${r.lateMinutes > 0 ? 'text-amber-600 font-medium' : ''}">${r.lateMinutes > 0 ? r.lateMinutes + ' min' : '-'}</td>
+            <td class="${r.earlyLeaveMinutes > 0 ? 'text-amber-600 font-medium' : ''}">${r.earlyLeaveMinutes > 0 ? r.earlyLeaveMinutes + ' min' : '-'}</td>
+            <td class="${r.overtimeHours > 0 ? 'text-green-600 font-medium' : ''}">${r.overtimeHours > 0 ? r.overtimeHours + 'h' : '-'}</td>
+            <td>${getAttendanceStatusBadge(r.status)}</td>
+            <td>${r.overtimeHours > 0 && r.status !== 'ON_LEAVE' ? `<button class="btn btn-outline btn-sm text-green-600 hover:bg-green-50" onclick="showToast('OT approved for ${r.employeeName}')"><svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg> ${currentLocale === 'ar' ? 'اعتماد' : 'Approve'}</button>` : ''}</td>
+          </tr>`).join('')}</tbody></table>`;
+      }
+      
+      // Shifts
+      const shiftList = document.getElementById('shiftList');
+      if (shiftList) {
+        shiftList.innerHTML = shifts.map(s => `<div class="p-3 rounded-lg border ${ramadanMode && s.isRamadan ? 'bg-blue-50 border-blue-200' : 'bg-slate-50'}"><div class="flex items-center justify-between"><div><p class="font-medium">${s.name}${ramadanMode && s.isRamadan ? ' (Active)' : ''}</p><p class="text-xs text-muted-foreground">${s.nameAr}</p></div>${ramadanMode && s.isRamadan ? `<span class="badge badge-success text-xs">${currentLocale === 'ar' ? 'وردية رمضان' : 'Ramadan Shift'}</span>` : ''}</div><div class="flex items-center gap-4 mt-2 text-sm text-muted-foreground"><span>${s.startTime} - ${s.endTime}</span><span>Break: ${s.breakDuration}min</span><span>Days: ${s.workingDays.length}</span></div></div>`).join('');
+      }
+    }
+
+    function getAttendanceStatusBadge(status) {
+      const variants = { PRESENT: 'success', ABSENT: 'error', LATE: 'warning', HALF_DAY: 'info', ON_LEAVE: 'info', HOLIDAY: 'neutral' };
+      const labels = { PRESENT: currentLocale === 'ar' ? 'حاضر' : 'Present', ABSENT: currentLocale === 'ar' ? 'غائب' : 'Absent', LATE: currentLocale === 'ar' ? 'متأخر' : 'Late', HALF_DAY: currentLocale === 'ar' ? 'نصف يوم' : 'Half Day', ON_LEAVE: currentLocale === 'ar' ? 'في إجازة' : 'On Leave', HOLIDAY: currentLocale === 'ar' ? 'عطلة' : 'Holiday' };
+      return `<span class="badge badge-${variants[status] || 'neutral'}">${labels[status] || status}</span>`;
+    }
+
+    function renderLeaves() {
+      // Balances
+      const balancesEl = document.getElementById('leaveBalances');
+      if (balancesEl) {
+        balancesEl.innerHTML = leaveBalances.map(b => {
+          const pct = b.entitled > 0 ? (b.used / b.entitled) * 100 : 0;
+          return `<div class="p-4 rounded-lg border bg-slate-50">
+            <div class="flex justify-between mb-2"><h4 class="font-medium text-sm">${currentLocale === 'ar' ? (leaveTypes.find(t => t.value === b.type)?.labelAr || b.label) : b.label}</h4><span class="badge badge-${b.balance > 10 ? 'success' : b.balance > 0 ? 'warning' : 'error'}">${b.balance} ${currentLocale === 'ar' ? 'يوم' : 'days'}</span></div>
+            <div class="space-y-1 text-xs"><div class="flex justify-between"><span class="text-muted-foreground">${currentLocale === 'ar' ? 'المستحق' : 'Entitled'}</span><span>${b.entitled} ${currentLocale === 'ar' ? 'يوم' : 'days'}</span></div><div class="flex justify-between"><span class="text-muted-foreground">${currentLocale === 'ar' ? 'المستخدم' : 'Used'}</span><span>${b.used} ${currentLocale === 'ar' ? 'يوم' : 'days'}</span></div></div>
+            <div class="h-1.5 bg-slate-200 rounded-full mt-2 overflow-hidden"><div class="h-full bg-[var(--jisr-primary)] transition-all" style="width: ${Math.min(pct, 100)}%"></div></div>
+          </div>`;
+        }).join('');
+      }
+      
+      // Policies
+      const policiesEl = document.getElementById('leavePolicies');
+      if (policiesEl) {
+        policiesEl.innerHTML = leavePoliciesData.map(p => `<div class="p-3 rounded-lg bg-slate-50"><p class="font-medium">${currentLocale === 'ar' ? p.titleAr : p.title}</p><p class="text-muted-foreground text-xs mt-1">${(currentLocale === 'ar' ? p.detailsAr : p.details).join('<br>')}</p></div>`).join('');
+      }
+      
+      // Requests
+      const tbody = document.getElementById('leaveRequestsBody');
+      if (tbody) {
+        tbody.innerHTML = leaveRequests.map(r => `<tr>
+          <td><p class="font-medium">${r.employeeName}</p><p class="text-xs text-muted-foreground">${r.employeeNumber} • ${r.employeeNameAr}</p></td>
+          <td>${currentLocale === 'ar' ? (leaveTypes.find(t => t.value === r.leaveType)?.labelAr || r.leaveType) : r.leaveType}</td>
+          <td>${formatDate(r.startDate)}</td>
+          <td>${formatDate(r.endDate)}</td>
+          <td>${r.totalDays} ${currentLocale === 'ar' ? 'يوم' : 'days'}</td>
+          <td class="max-w-xs truncate">${r.reason}</td>
+          <td>${getLeaveStatusBadge(r.status)}</td>
+          <td>${r.status === 'PENDING' ? `<div class="flex gap-2"><button class="btn btn-success btn-sm" onclick="showToast('Approved: ${r.employeeName}')"><svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg> ${currentLocale === 'ar' ? 'اعتماد' : 'Approve'}</button><button class="btn btn-destructive btn-sm" onclick="showToast('Rejected: ${r.employeeName}')"><svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg> ${currentLocale === 'ar' ? 'رفض' : 'Reject'}</button></div>` : ''}</td>
+        </tr>`).join('');
+      }
+    }
+
+    const leaveTypes = [
+      { value: 'ANNUAL', label: 'Annual Leave', labelAr: 'إجازة سنوية' },
+      { value: 'SICK', label: 'Sick Leave', labelAr: 'إجازة مرضية' },
+      { value: 'HAJJ', label: 'Hajj Leave', labelAr: 'إجازة حج' },
+      { value: 'MARRIAGE', label: 'Marriage Leave', labelAr: 'إجازة زواج' },
+      { value: 'PATERNITY', label: 'Paternity Leave', labelAr: 'إجازة أبوة' },
+      { value: 'BEREAVEMENT', label: 'Bereavement Leave', labelAr: 'إجازة وفاة قريب' },
+      { value: 'MATERNITY', label: 'Maternity Leave', labelAr: 'إجازة أمومة' },
+      { value: 'UNPAID', label: 'Unpaid Leave', labelAr: 'إجازة بدون راتب' },
+      { value: 'EMERGENCY', label: 'Emergency Leave', labelAr: 'إجازة طارئة' }
+    ];
+
+    function renderPayroll() {
+      // Summary
+      const totals = payrollData.reduce((acc, item) => ({
+        gross: acc.gross + item.totalEarnings,
+        net: acc.net + item.netSalary,
+        employerGosi: acc.employerGosi + item.employerGosi,
+        employeeGosi: acc.employeeGosi + item.employeeGosi
+      }), { gross: 0, net: 0, employerGosi: 0, employeeGosi: 0 });
+      
+      const summaryEl = document.getElementById('payrollSummary');
+      if (summaryEl) {
+        summaryEl.innerHTML = `
+          <div class="card p-4"><p class="text-sm text-muted-foreground">${currentLocale === 'ar' ? 'إجمالي الاستحقاقات' : 'Total Earnings'}</p><p class="text-2xl font-bold">${formatCurrency(totals.gross)}</p></div>
+          <div class="card p-4"><p class="text-sm text-muted-foreground">${currentLocale === 'ar' ? 'حصة صاحب العمل في التأمينات' : 'Employer GOSI'}</p><p class="text-2xl font-bold text-green-600">${formatCurrency(totals.employerGosi)}</p></div>
+          <div class="card p-4"><p class="text-sm text-muted-foreground">${currentLocale === 'ar' ? 'حصة الموظف في التأمينات' : 'Employee GOSI'}</p><p class="text-2xl font-bold text-amber-600">${formatCurrency(totals.employeeGosi)}</p></div>
+          <div class="card p-4"><p class="text-sm text-muted-foreground">${currentLocale === 'ar' ? 'صافي الراتب' : 'Net Salary'}</p><p class="text-2xl font-bold text-[var(--jisr-primary)]">${formatCurrency(totals.net)}</p></div>
+        `;
+      }
+      
+      // Table
+      const tbody = document.getElementById('payrollTableBody');
+      if (tbody) {
+        tbody.innerHTML = payrollData.map(item => `<tr>
+          <td><p class="font-medium">${item.employeeName}</p><p class="text-xs text-muted-foreground">${item.employeeNumber}</p></td>
+          <td>${formatCurrency(item.basicSalary)}</td>
+          <td>${formatCurrency(item.housingAllowance)}</td>
+          <td>${formatCurrency(item.transportAllowance)}</td>
+          <td>${formatCurrency(item.otherAllowances)}</td>
+          <td>${formatCurrency(item.overtimePay)}</td>
+          <td>${formatCurrency(item.bonus)}</td>
+          <td class="font-medium">${formatCurrency(item.totalEarnings)}</td>
+          <td>${formatCurrency(item.employeeGosi)}</td>
+          <td>${formatCurrency(item.totalDeductions)}</td>
+          <td class="text-green-600">${formatCurrency(item.employerGosi)}</td>
+          <td class="text-right font-bold text-[var(--jisr-primary)]">${formatCurrency(item.netSalary)}</td>
+          <td><button class="btn btn-ghost btn-icon" title="${currentLocale === 'ar' ? 'عرض' : 'View'}"><svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg></button></td>
+        </tr>`).join('');
+      }
+      
+      // Exports
+      const exportsEl = document.getElementById('payrollExports');
+      if (exportsEl) {
+        exportsEl.innerHTML = `
+          <button class="btn btn-outline h-24 flex flex-col gap-2" onclick="showToast('Downloading WPS .SIF file...')"><svg class="h-8 w-8 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg><span>${currentLocale === 'ar' ? 'ملف WPS .SIF' : 'WPS .SIF File'}</span><span class="text-xs text-muted-foreground">${currentLocale === 'ar' ? 'تنسيق SIF جاهز للبنك' : 'Bank-ready SIF format'}</span></button>
+          <button class="btn btn-outline h-24 flex flex-col gap-2" onclick="showToast('Downloading WPS CSV...')"><svg class="h-8 w-8 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg><span>${currentLocale === 'ar' ? 'WPS CSV' : 'WPS CSV'}</span><span class="text-xs text-muted-foreground">${currentLocale === 'المراجعة' : 'CSV for review'}</span></button>
+          <button class="btn btn-outline h-24 flex flex-col gap-2" onclick="showToast('Downloading payroll summary...')"><svg class="h-8 w-8 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg><span>${currentLocale === 'ar' ? 'ملخص الرواتب' : 'Payroll Summary'}</span><span class="text-xs text-muted-foreground">${currentLocale === 'ar' ? 'ملخص كامل' : 'Complete summary'}</span></button>
+        `;
+      }
+    }
+
+    function renderCompliance() {
+      // Sync cards
+      const syncEl = document.getElementById('syncCards');
+      if (syncEl) {
+        syncEl.innerHTML = govSyncData.map(s => `<div class="card card-hover p-6"><div class="flex items-start justify-between"><div><div class="flex items-center gap-2 mb-1"><h4 class="font-medium">${currentLocale === 'ar' ? s.nameAr : s.name}</h4>${getSyncStatusBadge(s.status)}</div><p class="text-sm text-muted-foreground">${currentLocale === 'ar' ? s.nameAr : s.name}</p><p class="text-xs text-muted-foreground mt-1">${currentLocale === 'ar' ? (s.description === 'Sync employment contracts with Ministry of HR' ? 'مزامنة عقود العمل مع وزارة الموارد البشرية' : s.description === 'Submit monthly wage declarations' ? 'تقديم إقرارات الأجور الشهرية' : s.description === 'Submit WPS payroll files for wage protection' ? 'تقديم ملفات حماية الأجور للرواتب' : 'مراقبة حالة إقامة وتأشيرات الوافدين') : s.description}</p></div><div class="text-right"><p class="text-xs text-muted-foreground">${currentLocale === 'ar' ? 'آخر مزامنة' : 'Last Sync'}</p><p class="font-medium">${formatDate(s.lastSync)}</p></div></div><div class="mt-4 pt-4 border-t border-slate-200 flex justify-between text-sm"><span class="text-muted-foreground">${currentLocale === 'ar' ? 'معالجة' : 'Processed'}: <span class="font-medium text-green-600">${s.recordsProcessed}</span></span><span class="text-muted-foreground">${currentLocale === 'ar' ? 'فاشلة' : 'Failed'}: <span class="font-medium text-red-600">${s.recordsFailed}</span></span></div><button class="btn btn-outline w-full mt-3 btn-sm" onclick="showToast('Syncing ${s.platform}...')"><svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg> ${currentLocale === 'ar' ? 'مزامنة الآن' : 'Sync Now'}</button></div>`).join('');
+      }
+      
+      // Audit log
+      const auditEl = document.getElementById('auditLog');
+      if (auditEl) {
+        auditEl.innerHTML = auditLogs.map(l => `<div class="flex items-center justify-between p-3 rounded-lg bg-slate-50"><div class="flex items-center gap-3"><span class="badge badge-${l.status === 'SUCCESS' ? 'success' : 'warning'}">${l.platform}</span><span class="text-sm">${l.operation}</span></div><div class="flex items-center gap-4 text-sm text-muted-foreground"><span>${formatDate(l.date)}</span><span>${currentLocale === 'ar' ? 'معالجة' : 'Processed'}: ${l.processed}</span><span class="text-red-600">${currentLocale === 'ar' ? 'فاشلة' : 'Failed'}: ${l.failed}</span></div></div>`).join('');
+      }
+      
+      // EOSB form
+      const formEl = document.getElementById('eosbForm');
+      if (formEl) {
+        formEl.innerHTML = `
+          <div><label class="block text-sm font-medium mb-1.5">${currentLocale === 'ar' ? 'اختر موظفاً' : 'Select Employee'}</label><select class="select input w-full max-w-md" id="eosbEmpSelect">${employees.map(e => `<option value="${e.id}" ${e.id === selectedEosbEmp.id ? 'selected' : ''}>${e.firstNameEn} ${e.lastNameEn} / ${e.firstNameAr} ${e.lastNameAr} (${e.employeeNumber})</option>`).join('')}</select></div>
+          <div class="grid gap-4 md:grid-cols-2">
+            <div><label class="block text-sm font-medium mb-1.5">${currentLocale === 'ar' ? 'سبب إنهاء الخدمة' : 'Termination Reason'}</label><select class="select input" id="eosbTermReason">${[
+              { v: 'EMPLOYER_TERMINATION', l: 'Employer Termination (Art. 84)', lar: 'إنهاء من صاحب العمل (مادة 84)' },
+              { v: 'CONTRACT_EXPIRY', l: 'Contract Expiry (Art. 84)', lar: 'انتهاء العقد (مادة 84)' },
+              { v: 'RESIGNATION', l: 'Employee Resignation (Art. 85)', lar: 'استقالة الموظف (مادة 85)' },
+              { v: 'FORCE_MAJEURE', l: 'Force Majeure (Art. 84)', lar: 'قوة قاهرة (مادة 84)' },
+              { v: 'ARTICLE_80', l: 'Article 80 (Gross Misconduct)', lar: 'المادة 80 (سوء سلوك جسيم)' },
+              { v: 'ARTICLE_81', l: 'Article 81 (Employer Breach)', lar: 'المادة 81 (إخلال صاحب العمل)' },
+              { v: 'MUTUAL_AGREEMENT', l: 'Mutual Agreement', lar: 'اتفاق متبادل' },
+              { v: 'RETIREMENT', l: 'Retirement', lar: 'تقاعد' },
+              { v: 'DEATH', l: 'Death', lar: 'وفاة' }
+            ].map(r => `<option value="${r.v}" ${r.v === eosbTermReason ? 'selected' : ''}>${currentLocale === 'ar' ? r.lar : r.l}</option>`).join('')}</select></div>
+            <div><label class="block text-sm font-medium mb-1.5">${currentLocale === 'ar' ? 'تاريخ إنهاء الخدمة' : 'Termination Date'}</label><input type="date" class="input" id="eosbTermDate" value="${eosbTermDate}"></div>
+            <div><label class="block text-sm font-medium mb-1.5">${currentLocale === 'ar' ? 'آخر يوم عمل' : 'Last Working Date'}</label><input type="date" class="input" id="eosbLastWorkDate" value="${eosbLastWorkDate}"></div>
+            <div><label class="block text-sm font-medium mb-1.5">${currentLocale === 'ar' ? 'أيام الإجازات غير المستخدمة' : 'Unused Leave Days'}</label><input type="number" class="input" id="eosbUnusedLeave" value="${eosbUnusedLeave}"></div>
+            <div><label class="block text-sm font-medium mb-1.5">${currentLocale === 'ar' ? 'فترة الإنذار (أيام)' : 'Notice Period (Days)'}</label><input type="number" class="input" id="eosbNoticeDays" value="${eosbNoticeDays}"></div>
+            <div class="flex items-center gap-2"><input type="checkbox" id="eosbNoticePaid" class="h-4 w-4" ${eosbNoticePaid ? 'checked' : ''}><label for="eosbNoticePaid" class="text-sm">${currentLocale === 'ar' ? 'فترة الإنذار مدفوعة' : 'Notice Period Paid'}</label></div>
+            <div><label class="block text-sm font-medium mb-1.5">${currentLocale === 'ar' ? 'مستحقات أخرى' : 'Other Dues'}</label><input type="number" class="input" id="eosbOtherDues" value="${eosbOtherDues}" step="100"></div>
+          </div>`;
+      }
+      
+      // Employee details sidebar
+      const empEl = document.getElementById('eosbEmpDetails');
+      if (empEl) {
+        const baseWage = selectedEosbEmp.basicSalary + selectedEosbEmp.housingAllowance + selectedEosbEmp.transportAllowance + selectedEosbEmp.otherAllowances;
+        empEl.innerHTML = `<div class="flex items-center gap-3"><div class="h-12 w-12 rounded-full bg-[var(--jisr-primary)]/10 flex items-center justify-center"><span class="text-xl font-bold text-[var(--jisr-primary)]">${getInitials(selectedEosbEmp.firstNameEn, selectedEosbEmp.firstNameAr)}</span></div><div><p class="font-medium">${selectedEosbEmp.firstNameEn} ${selectedEosbEmp.lastNameEn}</p><p class="text-sm text-muted-foreground">${selectedEosbEmp.firstNameAr} ${selectedEosbEmp.lastNameAr}</p><p class="text-xs text-muted-foreground">${selectedEosbEmp.employeeNumber}</p></div></div><div class="space-y-2 pt-3 border-t"><div class="grid grid-cols-2 gap-2 text-sm"><span class="text-muted-foreground">${currentLocale === 'ar' ? 'الراتب الأساسي' : 'Basic Salary'}</span><span class="font-medium">${formatCurrency(selectedEosbEmp.basicSalary)}</span><span class="text-muted-foreground">${currentLocale === 'ar' ? 'السكن' : 'Housing'}</span><span class="font-medium">${formatCurrency(selectedEosbEmp.housingAllowance)}</span><span class="text-muted-foreground">${currentLocale === 'ar' ? 'النقل' : 'Transport'}</span><span class="font-medium">${formatCurrency(selectedEosbEmp.transportAllowance)}</span><span class="text-muted-foreground">${currentLocale === 'ar' ? 'أخرى' : 'Other'}</span><span class="font-medium">${formatCurrency(selectedEosbEmp.otherAllowances)}</span><span class="text-muted-foreground">${currentLocale === 'ar' ? 'الأجر الأساسي' : 'Base Wage'}</span><span class="font-medium text-[var(--jisr-primary)]">${formatCurrency(baseWage)}</span><span class="text-muted-foreground">${currentLocale === 'ar' ? 'تاريخ الالتحاق' : 'Join Date'}</span><span class="font-medium">${formatDate(selectedEosbEmp.joinDate)}</span></div></div>`;
+      }
+      
+      // Law reference
+      const lawEl = document.getElementById('lawReference');
+      if (lawEl) {
+        lawEl.innerHTML = `<div class="p-3 rounded-lg bg-slate-50"><p class="font-medium">${currentLocale === 'ar' ? 'المادة 84 - إنهاء صاحب العمل' : 'Article 84 - Employer Termination'}</p><p class="text-muted-foreground text-xs mt-1">${currentLocale === 'ar' ? 'أول 5 سنوات: نصف شهر/سنة | بعد 5 سنوات: شهر/سنة' : 'First 5 years: 0.5 month/year | After 5 years: 1 month/year'}</p></div><div class="p-3 rounded-lg bg-slate-50"><p class="font-medium">${currentLocale === 'ar' ? 'المادة 85 - الاستقالة' : 'Article 85 - Resignation'}</p><p class="text-muted-foreground text-xs mt-1">${currentLocale === 'ar' ? 'أقل من سنتين: 0% | 2-5 سنوات: 33.33% | 5-10 سنوات: 66.67% | 10+ سنوات: 100%' : '<2 yrs: 0% | 2-5 yrs: 33.33% | 5-10 yrs: 66.67% | ≥10 yrs: 100%'}</p></div><div class="p-3 rounded-lg bg-slate-50"><p class="font-medium">${currentLocale === 'ar' ? 'مكونات الأجر الأساسي' : 'Base Wage Components'}</p><p class="text-muted-foreground text-xs mt-1">${currentLocale === 'ar' ? 'أساسي + سكن + نقل + بدلات ثابتة' : 'Basic + Housing + Transport + Fixed Allowances'}</p></div>`;
+      }
+    }
+
+    function getSyncStatusBadge(status) {
+      const variants = { SUCCESS: 'success', FAILED: 'error', PARTIAL: 'warning', PENDING: 'info' };
+      const labels = { SUCCESS: currentLocale === 'ar' ? 'نجح' : 'Success', FAILED: currentLocale === 'ar' ? 'فشل' : 'Failed', PARTIAL: currentLocale === 'ar' ? 'جزئي' : 'Partial', PENDING: currentLocale === 'ar' ? 'قيد الانتظار' : 'Pending' };
+      return `<span class="badge badge-${variants[status]}">${labels[status]}</span>`;
+    }
+
+    function calculateEOSB() {
+      selectedEosbEmp = employees.find(e => e.id === document.getElementById('eosbEmpSelect').value) || employees[0];
+      eosbTermReason = document.getElementById('eosbTermReason').value;
+      eosbTermDate = document.getElementById('eosbTermDate').value;
+      eosbLastWorkDate = document.getElementById('eosbLastWorkDate').value;
+      eosbUnusedLeave = parseInt(document.getElementById('eosbUnusedLeave').value) || 0;
+      eosbNoticeDays = parseInt(document.getElementById('eosbNoticeDays').value) || 0;
+      eosbNoticePaid = document.getElementById('eosbNoticePaid').checked;
+      eosbOtherDues = parseFloat(document.getElementById('eosbOtherDues').value) || 0;
+      
+      const baseWage = selectedEosbEmp.basicSalary + selectedEosbEmp.housingAllowance + selectedEosbEmp.transportAllowance + selectedEosbEmp.otherAllowances;
+      const joinDate = new Date(selectedEosbEmp.joinDate);
+      const termDate = new Date(eosbTermDate);
+      const totalServiceDays = Math.ceil((termDate.getTime() - joinDate.getTime()) / (1000 * 60 * 60 * 24));
+      const totalServiceYears = totalServiceDays / 365;
+      const fiveYearsInDays = 5 * 365;
+      const firstFiveYearsDays = Math.min(totalServiceDays, fiveYearsInDays);
+      const afterFiveYearsDays = Math.max(0, totalServiceDays - fiveYearsInDays);
+      const dailyWage = baseWage / 30;
+      const firstFiveYearsAward = (firstFiveYearsDays / 365) * 0.5 * baseWage;
+      const afterFiveYearsAward = (afterFiveYearsDays / 365) * 1.0 * baseWage;
+      const totalGratuity = firstFiveYearsAward + afterFiveYearsAward;
+      
+      let resignationReductionPercent = 0;
+      if (eosbTermReason === 'RESIGNATION') {
+        if (totalServiceYears < 2) resignationReductionPercent = 100;
+        else if (totalServiceYears < 5) resignationReductionPercent = 66.67;
+        else if (totalServiceYears < 10) resignationReductionPercent = 33.33;
+        else resignationReductionPercent = 0;
+      }
+      const resignationReductionAmount = totalGratuity * (resignationReductionPercent / 100);
+      const gratuityAfterReduction = totalGratuity - resignationReductionAmount;
+      const unusedLeaveEncashment = eosbUnusedLeave * dailyWage;
+      const noticePeriodPay = eosbNoticePaid ? eosbNoticeDays * dailyWage : 0;
+      const totalSettlement = gratuityAfterReduction + unusedLeaveEncashment + noticePeriodPay + eosbOtherDues;
+      
+      eosbResult = { baseWage, totalServiceDays, totalServiceYears: Math.round(totalServiceYears * 100) / 100, firstFiveYearsDays, afterFiveYearsDays, firstFiveYearsAward: Math.round(firstFiveYearsAward * 100) / 100, afterFiveYearsAward: Math.round(afterFiveYearsAward * 100) / 100, totalGratuity: Math.round(totalGratuity * 100) / 100, resignationReductionPercent: Math.round(resignationReductionPercent * 100) / 100, resignationReductionAmount: Math.round(resignationReductionAmount * 100) / 100, unusedLeaveDays: eosbUnusedLeave, unusedLeaveEncashment: Math.round(unusedLeaveEncashment * 100) / 100, noticePeriodPay: Math.round(noticePeriodPay * 100) / 100, otherDues: eosbOtherDues, totalSettlement: Math.round(totalSettlement * 100) / 100 };
+      
+      document.getElementById('eosbResults').classList.remove('hidden');
+      document.getElementById('eosbSummary').innerHTML = `
+        <div class="p-4 rounded-lg bg-slate-50"><p class="text-sm text-muted-foreground">${currentLocale === 'ar' ? 'الأجر الأساسي' : 'Base Wage'}</p><p class="text-2xl font-bold">${formatCurrency(eosbResult.baseWage)}</p></div>
+        <div class="p-4 rounded-lg bg-slate-50"><p class="text-sm text-muted-foreground">${currentLocale === 'ar' ? 'إجمالي الخدمة' : 'Total Service'}</p><p class="text-2xl font-bold">${eosbResult.totalServiceYears} ${currentLocale === 'ar' ? 'سنوات' : 'years'} (${eosbResult.totalServiceDays} ${currentLocale === 'ar' ? 'يوم' : 'days'})</p></div>
+        <div class="p-4 rounded-lg bg-slate-50"><p class="text-sm text-muted-foreground">${currentLocale === 'ar' ? 'أول 5 سنوات (نصف شهر/سنة)' : 'First 5 Years (0.5 month/year)'}</p><p class="text-2xl font-bold">${formatCurrency(eosbResult.firstFiveYearsAward)}</p></div>
+        <div class="p-4 rounded-lg bg-slate-50"><p class="text-sm text-muted-foreground">${currentLocale === 'ar' ? 'بعد 5 سنوات (شهر/سنة)' : 'After 5 Years (1 month/year)'}</p><p class="text-2xl font-bold">${formatCurrency(eosbResult.afterFiveYearsAward)}</p></div>
+      `;
+      document.getElementById('eosbBreakdown').innerHTML = `
+        <div class="grid gap-4 md:grid-cols-4">
+          <div><p class="text-sm text-muted-foreground">${currentLocale === 'ar' ? 'إجمالي المكافأة (مادة 84)' : 'Total Gratuity (Art. 84)'}</p><p class="text-xl font-bold">${formatCurrency(eosbResult.totalGratuity)}</p></div>
+          <div><p class="text-sm text-muted-foreground">${currentLocale === 'ar' ? 'تخفيض الاستقالة (مادة 85)' : 'Resignation Reduction (Art. 85)'}</p><p class="text-xl font-bold text-red-600">-${formatCurrency(eosbResult.resignationReductionAmount)} (${eosbResult.resignationReductionPercent}%)</p></div>
+          <div><p class="text-sm text-muted-foreground">${currentLocale === 'ar' ? 'تعويض الإجازات غير المستخدمة' : 'Unused Leave Encashment'}</p><p class="text-xl font-bold text-green-600">${formatCurrency(eosbResult.unusedLeaveEncashment)}</p></div>
+          <div><p class="text-sm text-muted-foreground">${currentLocale === 'ar' ? 'بدل فترة الإنذار' : 'Notice Period Pay'}</p><p class="text-xl font-bold text-blue-600">${formatCurrency(eosbResult.noticePeriodPay)}</p></div>
+        </div>
+      `;
+      document.getElementById('eosbTotal').innerHTML = `<p class="text-sm opacity-80">${currentLocale === 'ar' ? 'إجمالي التسوية النهائية' : 'Total Settlement'}</p><p class="text-4xl font-bold">${formatCurrency(eosbResult.totalSettlement)}</p>`;
+      
+      showToast(currentLocale === 'ar' ? 'تم حساب المكافأة بنجاح' : 'EOSB calculated successfully', 'success');
+    }
+
+    function renderSettings() {
+      // Company form
+      const companyEl = document.getElementById('companyForm');
+      if (companyEl) {
+        companyEl.innerHTML = `<div class="grid gap-4 md:grid-cols-2"><div><label class="block text-sm font-medium mb-1.5">${currentLocale === 'ar' ? 'اسم الشركة (بالعربية)' : 'Company Name (Arabic)'}</label><input type="text" class="input" value="مجموعة اليمامة"></div><div><label class="block text-sm font-medium mb-1.5">${currentLocale === 'ar' ? 'اسم الشركة (بالإنجليزية)' : 'Company Name (English)'}</label><input type="text" class="input" value="Al-Yamamah Group"></div><div><label class="block text-sm font-medium mb-1.5">${currentLocale === 'ar' ? 'رقم السجل التجاري' : 'Commercial Reg No.'}</label><input type="text" class="input" value="1010123456"></div><div><label class="block text-sm font-medium mb-1.5">${currentLocale === 'ar' ? 'الرقم الموحد' : 'Unified Number'}</label><input type="text" class="input" value="7001234567"></div><div><label class="block text-sm font-medium mb-1.5">${currentLocale === 'ar' ? 'رقم التأمينات الاجتماعية' : 'GOSI Number'}</label><input type="text" class="input" value="12345678"></div><div><label class="block text-sm font-medium mb-1.5">${currentLocale === 'ار' ? 'معرف شركة مدد' : 'Mudad Company ID'}</label><input type="text" class="input" value="MUDAD-1010123456"></div><div><label class="block text-sm font-medium mb-1.5">${currentLocale === 'ar' ? 'معرف شركة قوى' : 'Qiwa Company ID'}</label><input type="text" class="input" value="QIWA-1010123456"></div><div><label class="block text-sm font-medium mb-1.5">${currentLocale === 'ar' ? 'المدينة' : 'City'}</label><input type="text" class="input" value="Riyadh"></div></div><div class="grid gap-4 md:grid-cols-2"><div><label class="block text-sm font-medium mb-1.5">${currentLocale === 'ar' ? 'العنوان (بالإنجليزية)' : 'Address (English)'}</label><textarea class="input min-h-[80px] resize-y">King Fahd Road, Olaya District, Riyadh 12211</textarea></div><div><label class="block text-sm font-medium mb-1.5">${currentLocale === 'ar' ? 'العنوان (بالعربية)' : 'Address (Arabic)'}</label><textarea class="input min-h-[80px] resize-y">طريق الملك فهد، حي العليا، الرياض 12211</textarea></div></div><div class="grid gap-4 md:grid-cols-4"><div><label class="block text-sm font-medium mb-1.5">${currentLocale === 'ar' ? 'الهاتف' : 'Phone'}</label><input type="tel" class="input" value="+966114567890"></div><div><label class="block text-sm font-medium mb-1.5">${currentLocale === 'ar' ? 'البريد الإلكتروني' : 'Email'}</label><input type="email" class="input" value="hr@alyamamah.com.sa"></div><div><label class="block text-sm font-medium mb-1.5">${currentLocale === 'ar' ? 'اللون الأساسي' : 'Primary Color'}</label><input type="color" class="input h-10 cursor-pointer" value="#1E3A8A"></div><div><label class="block text-sm font-medium mb-1.5">${currentLocale === 'ar' ? 'اللون الثانوي' : 'Secondary Color'}</label><input type="color" class="input h-10 cursor-pointer" value="#0D9488"></div></div><div class="flex justify-end"><button class="btn btn-primary"><svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg> ${currentLocale === 'ar' ? 'حفظ' : 'Save'}</button></div>`;
+      }
+      
+      // Branches table
+      const branchesBody = document.getElementById('branchesTableBody');
+      if (branchesBody) {
+        branchesBody.innerHTML = branches.map(b => `<tr><td class="font-medium">${b.nameEn}</td><td>${b.nameAr}</td><td class="font-mono">${b.code}</td><td>${b.city}</td><td><span class="badge badge-${b.isHeadquarters ? 'success' : 'info'}">${b.isHeadquarters ? (currentLocale === 'ar' ? 'المقر الرئيسي' : 'HQ') : (currentLocale === 'ar' ? 'فرع' : 'Branch')}</span></td><td><button class="btn btn-ghost btn-icon" title="${currentLocale === 'ar' ? 'تعديل' : 'Edit'}"><svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg></button><button class="btn btn-ghost btn-icon text-red-600" title="${currentLocale === 'ar' ? 'حذف' : 'Delete'}"><svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v10m4-10v10m4-10v10M9 7H4m10 0H4"/></svg></button></td></tr>`).join('');
+      }
+      
+      // Departments table
+      const deptsBody = document.getElementById('departmentsTableBody');
+      if (deptsBody) {
+        deptsBody.innerHTML = departments.map(d => `<tr><td class="font-medium">${d.nameEn}</td><td>${d.nameAr}</td><td class="font-mono">${d.code}</td><td>${d.branch}</td><td><button class="btn btn-ghost btn-icon" title="${currentLocale === 'ar' ? 'تعديل' : 'Edit'}"><svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg></button><button class="btn btn-ghost btn-icon text-red-600" title="${currentLocale === 'ar' ? 'حذف' : 'Delete'}"><svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v10m4-10v10m4-10v10M9 7H4m10 0H4"/></svg></button></td></tr>`).join('');
+      }
+    }
+
+    // ============================================
+    // EVENT HANDLERS
+    // ============================================
+    
+    // Navigation
+    document.querySelectorAll('.nav-item').forEach(item => {
+      item.addEventListener('click', (e) => {
+        e.preventDefault();
+        showPage(item.dataset.page);
+        if (window.innerWidth < 768) toggleSidebar();
+      });
+    });
+    
+    // Mobile menu
+    document.getElementById('mobileMenuBtn')?.addEventListener('click', toggleSidebar);
+    document.getElementById('sidebarToggle')?.addEventListener('click', toggleSidebar);
+    document.getElementById('sidebarCollapseBtn')?.addEventListener('click', toggleSidebar);
+    
+    // Language toggle
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+      btn.addEventListener('click', () => setLocale(btn.dataset.lang));
+    });
+    
+    // Page content will be rendered by showPage()
+    
+    // Employee filters
+    ['empSearch', 'deptFilter', 'branchFilter', 'natFilter', 'statusFilter'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('input', filterEmployees);
+    });
+    
+    // Add employee modal
+    document.getElementById('addEmpBtn')?.addEventListener('click', () => {
+      document.getElementById('addEmpModal').classList.remove('hidden');
+      document.getElementById('addEmpModal').classList.add('flex');
+      currentEmpStep = 1;
+      showEmpStep(1);
+    });
+    document.getElementById('closeModalBtn')?.addEventListener('click', closeEmpModal);
+    document.getElementById('addEmpModalBackdrop')?.addEventListener('click', closeEmpModal);
+    document.getElementById('modalCancel')?.addEventListener('click', closeEmpModal);
+    document.getElementById('step1Next')?.addEventListener('click', () => showEmpStep(2));
+    document.getElementById('step2Back')?.addEventListener('click', () => showEmpStep(1));
+    document.getElementById('step2Next')?.addEventListener('click', () => showEmpStep(3));
+    document.getElementById('step3Back')?.addEventListener('click', () => showEmpStep(2));
+    document.getElementById('step3Submit')?.addEventListener('click', () => { showToast(currentLocale === 'ar' ? 'تم حفظ الموظف بنجاح' : 'Employee saved successfully', 'success'); closeEmpModal(); });
+    
+    function showEmpStep(step) {
+      currentEmpStep = step;
+      document.querySelectorAll('.step-content').forEach(s => s.classList.add('hidden'));
+      document.getElementById('step' + step).classList.remove('hidden');
+      document.getElementById('modalTitle').textContent = `${currentLocale === 'ar' ? 'إضافة موظف' : 'Add Employee'} - Step ${step} of 3`;
+    }
+    
+    function closeEmpModal() {
+      document.getElementById('addEmpModal').classList.add('hidden');
+      document.getElementById('addEmpModal').classList.remove('flex');
+    }
+    
+    // Leave modal
+    document.getElementById('requestLeaveBtn')?.addEventListener('click', () => {
+      document.getElementById('leaveModal').classList.remove('hidden');
+      document.getElementById('leaveModal').classList.add('flex');
+    });
+    document.getElementById('leaveModalBackdrop')?.addEventListener('click', () => {
+      document.getElementById('leaveModal').classList.add('hidden');
+      document.getElementById('leaveModal').classList.remove('flex');
+    });
+    document.getElementById('leaveCancel')?.addEventListener('click', () => {
+      document.getElementById('leaveModal').classList.add('hidden');
+      document.getElementById('leaveModal').classList.remove('flex');
+    });
+    document.getElementById('leaveSubmit')?.addEventListener('click', () => {
+      showToast(currentLocale === 'ar' ? 'تم تقديم طلب الإجازة' : 'Leave request submitted', 'success');
+      document.getElementById('leaveModal').classList.add('hidden');
+      document.getElementById('leaveModal').classList.remove('flex');
+    });
+    
+    // Notifications dropdown
+    document.getElementById('notifBtn')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      document.getElementById('notifDropdown').classList.toggle('hidden');
+      document.getElementById('userDropdown').classList.add('hidden');
+    });
+    
+    // User dropdown
+    document.getElementById('userBtn')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      document.getElementById('userDropdown').classList.toggle('hidden');
+      document.getElementById('notifDropdown').classList.add('hidden');
+    });
+    
+    document.addEventListener('click', () => {
+      document.getElementById('notifDropdown')?.classList.add('hidden');
+      document.getElementById('userDropdown')?.classList.add('hidden');
+    });
+    
+    // Attendance clock
+    document.getElementById('clockInBtn')?.addEventListener('click', () => {
+      clockedIn = true;
+      document.getElementById('clockInBtn').disabled = true;
+      document.getElementById('clockOutBtn').disabled = false;
+      document.getElementById('breakStartBtn').disabled = false;
+      document.getElementById('clockStatus').textContent = currentLocale === 'ar' ? 'تم تسجيل الحضور' : 'Clocked In';
+      document.getElementById('clockStatus').className = 'badge badge-success';
+      showToast(currentLocale === 'ar' ? 'تم تسجيل الحضور' : 'Clocked in successfully', 'success');
+    });
+    
+    document.getElementById('clockOutBtn')?.addEventListener('click', () => {
+      clockedIn = false;
+      onBreak = false;
+      document.getElementById('clockInBtn').disabled = false;
+      document.getElementById('clockOutBtn').disabled = true;
+      document.getElementById('breakStartBtn').disabled = true;
+      document.getElementById('breakEndBtn').disabled = true;
+      document.getElementById('clockStatus').textContent = currentLocale === 'ar' ? 'تم تسجيل الانصراف' : 'Clocked Out';
+      document.getElementById('clockStatus').className = 'badge badge-neutral';
+      showToast(currentLocale === 'ar' ? 'تم تسجيل الانصراف' : 'Clocked out successfully', 'success');
+    });
+    
+    document.getElementById('breakStartBtn')?.addEventListener('click', () => {
+      onBreak = true;
+      document.getElementById('breakStartBtn').disabled = true;
+      document.getElementById('breakEndBtn').disabled = false;
+      showToast(currentLocale === 'ar' ? 'بدء الاستراحة' : 'Break started', 'info');
+    });
+    
+    document.getElementById('breakEndBtn')?.addEventListener('click', () => {
+      onBreak = false;
+      document.getElementById('breakStartBtn').disabled = false;
+      document.getElementById('breakEndBtn').disabled = true;
+      showToast(currentLocale === 'ar' ? 'انتهاء الاستراحة' : 'Break ended', 'info');
+    });
+    
+    // Ramadan toggle
+    document.getElementById('ramadanToggle')?.addEventListener('click', () => {
+      ramadanMode = !ramadanMode;
+      document.getElementById('ramadanToggle').classList.toggle('btn-primary', ramadanMode);
+      document.getElementById('ramadanToggle').classList.toggle('btn-outline', !ramadanMode);
+      renderAttendance();
+      showToast(ramadanMode ? (currentLocale === 'ar' ? 'تم تفعيل وضع رمضان' : 'Ramadan mode enabled') : (currentLocale === 'ar' ? 'تم تعطيل وضع رمضان' : 'Ramadan mode disabled'));
+    });
+    
+    // Attendance date
+    document.getElementById('attendanceDate')?.addEventListener('change', renderAttendance);
+    
+    // Compliance tabs
+    document.querySelectorAll('.compliance-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        complianceTab = btn.dataset.tab;
+        document.querySelectorAll('.compliance-tab').forEach(b => {
+          b.classList.toggle('border-[var(--jisr-primary)]', b.dataset.tab === complianceTab);
+          b.classList.toggle('text-[var(--jisr-primary)]', b.dataset.tab === complianceTab);
+          b.classList.toggle('border-transparent', b.dataset.tab !== complianceTab);
+          b.classList.toggle('text-muted-foreground', b.dataset.tab !== complianceTab);
+        });
+        document.getElementById('syncTab').classList.toggle('hidden', complianceTab !== 'sync');
+        document.getElementById('eosbTab').classList.toggle('hidden', complianceTab !== 'eosb');
+      });
+    });
+    
+    // EOSB calculate
+    document.getElementById('calcEOSBBtn')?.addEventListener('click', calculateEOSB);
+    
+    // Settings tabs
+    document.querySelectorAll('.settings-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        settingsTab = btn.dataset.tab;
+        document.querySelectorAll('.settings-tab').forEach(b => {
+          b.classList.toggle('border-[var(--jisr-primary)]', b.dataset.tab === settingsTab);
+          b.classList.toggle('text-[var(--jisr-primary)]', b.dataset.tab === settingsTab);
+          b.classList.toggle('border-transparent', b.dataset.tab !== settingsTab);
+          b.classList.toggle('text-muted-foreground', b.dataset.tab !== settingsTab);
+        });
+        ['companyTab', 'branchesTab', 'departmentsTab', 'leavePoliciesTab', 'shiftsTab', 'usersTab', 'integrationsTab'].forEach(id => {
+          document.getElementById(id).classList.toggle('hidden', id !== settingsTab + 'Tab');
+        });
+      });
+    });
+    
+    // Branch/Role selectors
+    document.getElementById('branchSelect')?.addEventListener('change', (e) => {
+      showToast(`${currentLocale === 'ar' ? 'تم التبديل إلى الفرع' : 'Switched to branch'}: ${e.target.options[e.target.selectedIndex].text}`);
+    });
+    document.getElementById('roleSelect')?.addEventListener('change', (e) => {
+      showToast(`${currentLocale === 'ar' ? 'تم التبديل إلى الدور' : 'Switched to role'}: ${e.target.options[e.target.selectedIndex].text}`);
+    });
+    
+    // Payroll selectors
+    ['payrollMonth', 'payrollYear', 'payrollBranch'].forEach(id => {
+      document.getElementById(id)?.addEventListener('change', renderPayroll);
+    });
+    
+    // Time update
+    function updateTime() {
+      const now = new Date();
+      const timeEl = document.getElementById('currentTime');
+      if (timeEl) {
+        timeEl.textContent = now.toLocaleTimeString(currentLocale === 'ar' ? 'ar-SA' : 'en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+      }
+      // Update worked hours if clocked in
+      if (clockedIn && !onBreak) {
+        // Simulate worked hours
+        const hoursEl = document.getElementById('workedHours');
+        if (hoursEl) hoursEl.textContent = Math.floor(Math.random() * 8) + 'h ' + Math.floor(Math.random() * 60) + 'm';
+      }
+    }
+    setInterval(updateTime, 1000);
+    
+    // EOSB employee select
+    document.getElementById('eosbEmpSelect')?.addEventListener('change', (e) => {
+      selectedEosbEmp = employees.find(emp => emp.id === e.target.value) || employees[0];
+      document.getElementById('eosbResults').classList.add('hidden');
+      renderCompliance();
+    });
+    
+    // Initial render
+    renderAll();
+    
+    // Close modals on Escape
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeEmpModal();
+        document.getElementById('leaveModal')?.classList.add('hidden');
+        document.getElementById('leaveModal')?.classList.remove('flex');
+      }
+    });
+    
+    console.log('Jisr HR Demo loaded successfully!');
+    console.log('Features: Bilingual (EN/AR RTL), Dashboard, Employees, Attendance, Leaves, Payroll, Compliance, Settings');
+  </script>
+</body>
+</html>
